@@ -219,6 +219,23 @@ def diagnose_landing_page(rows: pd.DataFrame, site_view_pct: float) -> dict:
     return out
 
 
+# ── Cart tracking check ───────────────────────────────────────────────────────
+CART_GAP_MIN_VIEWS = 1000     # a day needs this many product impressions to judge
+CART_GAP_MAX_PCT = 1.0        # add_to_cart under 1% of view_item = not recorded
+
+
+def cart_tracking_gaps(daily: pd.DataFrame, min_views: int = CART_GAP_MIN_VIEWS,
+                       max_pct: float = CART_GAP_MAX_PCT) -> pd.DataFrame:
+    """daily_cart_events_sql rows → the days whose add_to_cart is under max_pct %
+    of view_item while the site had at least min_views impressions: carts were
+    not recorded, since nothing else on those days stops. A day with too few
+    views to judge is never flagged. Sorted by date, with cart_pct added."""
+    d = daily.copy()
+    d["cart_pct"] = d["add_to_cart"] / d["view_item"].where(d["view_item"] > 0) * 100
+    gaps = d[(d["view_item"] >= min_views) & (d["cart_pct"] < max_pct)]
+    return gaps.sort_values("event_date").reset_index(drop=True)
+
+
 # ── Cross-session paths (E10) ─────────────────────────────────────────────────
 PATH_ORDER = ("sequential, in one session", "carted in the session, out of order",
               "carted in an earlier session", "no cart seen in the window")

@@ -23,8 +23,9 @@ def load_config(monkeypatch, **env):
 def test_defaults_are_the_public_sample(monkeypatch):
     cfg = load_config(monkeypatch)
     assert cfg.IS_PUBLIC_SAMPLE
-    assert (cfg.DATE_START, cfg.DATE_END) == ("20201101", "20210131")
-    assert cfg.PERIOD_LABEL == "Nov 2020 – Jan 2021"
+    assert (cfg.DATE_START, cfg.DATE_END) == ("20201126", "20210131")
+    assert cfg.PERIOD_LABEL == "26 Nov 2020 – 31 Jan 2021"
+    assert cfg.TRACKING_CHECK_START == "20201101"
 
 
 def test_custom_dataset_and_window(monkeypatch):
@@ -132,12 +133,12 @@ def test_run_query_explains_a_refused_query(monkeypatch):
 
 # ── Period comparison (E12) ───────────────────────────────────────────────────
 
-def test_public_sample_compares_january_with_november(monkeypatch):
+def test_public_sample_compares_january_with_december(monkeypatch):
     cfg = load_config(monkeypatch)
     assert cfg.HAS_COMPARISON
     assert (cfg.CURRENT_START, cfg.CURRENT_END) == ("20210101", "20210131")
-    assert (cfg.COMPARE_START, cfg.COMPARE_END) == ("20201101", "20201130")
-    assert (cfg.CURRENT_LABEL, cfg.COMPARE_LABEL) == ("Jan 2021", "Nov 2020")
+    assert (cfg.COMPARE_START, cfg.COMPARE_END) == ("20201201", "20201231")
+    assert (cfg.CURRENT_LABEL, cfg.COMPARE_LABEL) == ("Jan 2021", "Dec 2020")
 
 
 def test_other_data_has_no_comparison_unless_set(monkeypatch):

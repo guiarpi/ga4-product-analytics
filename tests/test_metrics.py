@@ -2,6 +2,7 @@
 import pandas as pd
 import pytest
 
+import metrics
 from metrics import flag_categories, site_average
 
 
@@ -233,3 +234,13 @@ def test_weak_landing_pages_handles_no_pages():
     empty = pd.DataFrame({"landing_page": [], "sessions": [], "view_item": []})
     assert weak_landing_pages(empty, 20.0, total_sessions=100).empty
 
+
+
+def test_cart_tracking_gaps_flags_days_with_views_but_no_carts():
+    daily = pd.DataFrame({"event_date": ["20201103", "20201101", "20201102", "20201104"],
+                          "view_item": [5000, 3000, 500, 4000],
+                          "add_to_cart": [0, 25, 0, 900]})
+    gaps = metrics.cart_tracking_gaps(daily)
+    # 20201102 has too few views to judge; 20201101 is at 0.83% (< 1%); 20201104 is normal.
+    assert gaps["event_date"].tolist() == ["20201101", "20201103"]
+    assert gaps["cart_pct"].iloc[1] == 0.0

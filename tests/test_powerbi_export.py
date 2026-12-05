@@ -48,8 +48,8 @@ def test_precompute_levels_tests_and_no_diagnosis_without_weak_pages():
 
 
 def test_cohort_flags_follow_the_dashboard_rules():
-    # Public-sample window: 1 Nov 2020 (a Sunday) – 31 Jan 2021.
-    d = pe.cohort_flags(pd.DataFrame({"cohort_week": ["2020-10-26", "2020-11-02", "2021-01-18", "2021-01-25"],
+    # Public-sample window: 26 Nov 2020 (a Thursday) – 31 Jan 2021.
+    d = pe.cohort_flags(pd.DataFrame({"cohort_week": ["2020-11-23", "2020-11-30", "2021-01-18", "2021-01-25"],
                                       "medium": ["x"] * 4, "users": [1] * 4, "wk1_users": [0] * 4}))
     assert list(d["full_cohort"]) == [False, True, True, True]          # the partial first week is not full
     assert list(d["week1_observed"]) == [True, True, True, False]       # the last cohort's Week 1 ends after 31 Jan

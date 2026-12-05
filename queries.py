@@ -433,6 +433,24 @@ ORDER BY event_count DESC, event_name
 """
 
 
+def daily_cart_events_sql(dataset: str, start: str, end: str) -> str:
+    """Per day: product impressions (view_item), add_to_cart, begin_checkout and
+    purchase events. A day with views but (almost) no add_to_cart is a tracking
+    gap, not shoppers who stopped carting — metrics.cart_tracking_gaps finds them.
+    On the public sample this runs from the sample's first day, to show why the
+    window starts later."""
+    return f"""SELECT
+  event_date,
+  COUNTIF(event_name = 'view_item')      AS view_item,
+  COUNTIF(event_name = 'add_to_cart')    AS add_to_cart,
+  COUNTIF(event_name = 'begin_checkout') AS begin_checkout,
+  COUNTIF(event_name = 'purchase')       AS purchase
+FROM {events_from(dataset, start, end)}
+GROUP BY event_date
+ORDER BY event_date
+"""
+
+
 def unique_users_sql(dataset: str, start: str, end: str) -> str:
     return f"""SELECT COUNT(DISTINCT user_pseudo_id) AS unique_users
 FROM {events_from(dataset, start, end)}
