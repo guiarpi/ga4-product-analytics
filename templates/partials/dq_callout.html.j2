@@ -12,7 +12,8 @@
       catalogue rows are the listing pages a product was shown in, not fixed product categories.</li>
       <li><strong>Revenue counts funnel purchases only:</strong> {{ purchase_n|fmt(',') }} sessions that went
       through every step in order (${{ total_revenue|fmt(',.0f') }}). In total {{ all_purch_sess|fmt(',') }}
-      sessions include a purchase.</li>
+      sessions include a purchase; only {{ cross_session_n|fmt(',') }} of the rest follow a cart from an
+      earlier session.</li>
     </ul>
     <p class="dq-more">Details and checks: <a href="#appendix-data-quality">Appendix · Data quality</a>.</p>
   </div>

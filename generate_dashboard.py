@@ -64,6 +64,7 @@ DASHBOARD_QUERIES = (
     queries.category_overlap_sql, queries.price_band_sql, queries.landing_pages_sql,
     queries.landing_diagnosis_sql,
     queries.time_to_convert_sql, queries.cohort_sql, queries.cohort_channel_sql,
+    queries.purchase_paths_sql, queries.cart_recovery_sql,
 )
 
 args = argparse.ArgumentParser(description=__doc__.split("\n\n")[0].strip(),
@@ -487,6 +488,29 @@ if int(revenue_df["purchasing_sessions"].iloc[0]) != purchase_n:
     print(f"  WARNING: revenue query purchases ({int(revenue_df['purchasing_sessions'].iloc[0]):,}) "
           f"!= funnel purchases ({purchase_n:,})")
 
+# ── Purchases outside the funnel, and abandoned carts that buy later (E10) ───
+# Every purchasing session gets a path; the cross-session one ("carted in an
+# earlier session") is the only one the session funnel cannot see by design.
+print("Tracing purchase paths and abandoned-cart recovery...")
+path_summary   = metrics.purchase_path_summary(q(queries.purchase_paths_sql))
+_ps            = path_summary["sessions"]
+cross_session_n        = int(_ps["carted in an earlier session"])
+no_cart_seen_n         = int(_ps["no cart seen in the window"])
+out_of_order_n         = int(_ps["carted in the session, out of order"])
+cross_session_median_h = float(path_summary.loc["carted in an earlier session", "median_hours_since_cart"])
+if (int(_ps.sum()) != all_purch_sess or int(_ps["sequential, in one session"]) != purchase_n
+        or cross_session_n + no_cart_seen_n != purch_no_cart):
+    print("  WARNING: purchase paths do not reconcile with the revenue query "
+          f"({int(_ps.sum()):,} vs {all_purch_sess:,} purchasing sessions)")
+# Baseline for Recommendation 2: carts abandoned BEFORE checkout (the ones it
+# targets) whose user bought in a later session, with no campaign. Censored:
+# a cart counts at N days only if N days of data follow it.
+_recovery = metrics.recovery_curve(q(queries.cart_recovery_sql), days=(7, 14), checkout=False).set_index("days")
+recovery_7d_pct  = float(_recovery.loc[7, "recovered_pct"])
+recovery_7d_lo   = float(_recovery.loc[7, "ci_lo"])
+recovery_7d_hi   = float(_recovery.loc[7, "ci_hi"])
+recovery_14d_pct = float(_recovery.loc[14, "recovered_pct"])
+
 # ── Step losses after the shopper shows intent ────────────────────────────────
 carted_n          = int(funnel_df["sessions"].iloc[2])
 checkout_n        = int(funnel_df["sessions"].iloc[3])
@@ -818,7 +842,8 @@ chart_html = {
 #   v3 = computed verdicts, confounders, data-quality, new vs returning, significance
 #   v4 = listing-page levels, price bands, landing pages, retention trend, page recommendations
 #   v5 = landing-page diagnosis (E9): tracking / page / entry traffic per weak page
-BRIEF_CONTEXT_VERSION = 5
+#   v6 = purchase paths and the abandoned-cart baseline (E10)
+BRIEF_CONTEXT_VERSION = 6
 brief_path = HERE / "product_brief_ga4_funnel.md"
 brief_html, brief_model, brief_stale, brief_generated = "", "AI", False, None
 if brief_path.exists():

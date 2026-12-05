@@ -97,7 +97,11 @@
       <div class="rec-section">
         <div class="rec-section-label">Action</div>
         <p>For identifiable users, send a cart reminder <strong>within 24h</strong>, browsed products on
-        <strong>day 3</strong> and a win-back on <strong>day 7</strong>. Test against a holdout group.</p>
+        <strong>day 3</strong> and a win-back on <strong>day 7</strong>. Test against a holdout group:
+        today, with no reminder, {{ recovery_7d_pct|fmt('.1f') }}% of carts abandoned before checkout
+        (95% CI {{ recovery_7d_lo|fmt('.1f') }}–{{ recovery_7d_hi|fmt('.1f') }}%) are followed by a purchase
+        from the same user within 7 days ({{ recovery_14d_pct|fmt('.1f') }}% within 14), so only the lift
+        over that baseline counts.</p>
       </div>
       <div class="rec-section rec-impact">
         <div class="rec-section-label">Sized impact</div>

@@ -68,8 +68,12 @@
         ${{ aov|fmt(',.2f') }} AOV averages the {{ orders_with_rev|fmt(',') }} that do, and revenue per purchase is
         ${{ rev_per_purchase|fmt(',.2f') }}. Across all sessions, {{ all_purch_sess|fmt(',') }} include a purchase
         (${{ all_revenue|fmt(',.0f') }}). Of the {{ (all_purch_sess - purchase_n)|fmt(',') }} left out,
-        {{ purch_no_cart|fmt(',') }} have no add-to-cart in that session, which usually means the cart
-        was filled in an earlier visit.</p>
+        {{ out_of_order_n|fmt(',') }} carted in the same session but out of order and
+        {{ purch_no_cart|fmt(',') }} have no add-to-cart in that session. Only {{ cross_session_n|fmt(',') }}
+        of those follow a cart from an earlier session of the same user (typically the next session,
+        a median of {{ cross_session_median_h|fmt('.0f') }} hours later); for the other
+        {{ no_cart_seen_n|fmt(',') }} no cart is recorded in the window at all — a cart before the window starts,
+        another device or cookie, or a tracking gap; this data cannot tell which.</p>
       </div>
     </div>
   </div>

@@ -99,6 +99,19 @@ def test_dashboard_queries_list_matches_what_it_runs():
     assert called == listed
 
 
+def test_brief_context_version_matches_notebook():
+    # The notebook stamps the brief with its version; the dashboard flags a brief
+    # below its own. If the two drift, a fresh brief is wrongly flagged (or a
+    # stale one is not).
+    import json, pathlib
+    root = pathlib.Path(__file__).resolve().parent.parent
+    gen = re.search(r"^BRIEF_CONTEXT_VERSION = (\d+)", root.joinpath("generate_dashboard.py").read_text(), re.M)
+    nb = json.loads(root.joinpath("ga4_funnel_analysis.ipynb").read_text())
+    code = "\n".join("".join(c["source"]) for c in nb["cells"] if c["cell_type"] == "code")
+    found = re.findall(r"^BRIEF_CONTEXT_VERSION = (\d+)", code, re.M)
+    assert gen and found == [gen.group(1)]
+
+
 def test_multi_row_results_have_a_total_order():
     # Ties in ORDER BY let BigQuery return rows in any order, which reorders
     # notebook tables and the saved brief context between identical runs.

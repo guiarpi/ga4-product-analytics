@@ -176,7 +176,8 @@ def revenue_sql(dataset: str, start: str, end: str) -> str:
     orders that do and both counts are returned to keep the figures
     reconcilable. all_* covers every session with a purchase, sequential or not:
     the funnel's revenue is a subset, and the gap is disclosed rather than
-    hidden (most of it is purchases whose cart was filled in an earlier visit).
+    hidden (most of it is purchases with no cart recorded in the session;
+    purchase_paths_sql shows that few of those follow an earlier cart).
     """
     return sessions_cte(dataset, start, end, revenue=True) + """,
 allp AS (
