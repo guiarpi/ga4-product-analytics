@@ -1,8 +1,9 @@
 # Exact versions of the environment that produced the committed outputs
 # (notebook, dashboard.html, the AI brief): Python 3.13.13 on Darwin (arm64).
 # Generated from requirements.txt + requirements-dev.txt + google-genai and their
-# dependencies. requirements.txt keeps the version ranges; use this file to
-# reproduce the run exactly:   pip install -r requirements-lock.txt
+# dependencies, extras included (google-api-core[grpc] brings grpcio).
+# requirements.txt keeps the version ranges; use this file to reproduce the run
+# exactly:   pip install -r requirements-lock.txt
 Jinja2==3.1.6
 MarkupSafe==3.0.2
 Pygments==2.20.0
@@ -25,6 +26,8 @@ google-crc32c==1.8.0
 google-genai==3.2.0
 google-resumable-media==2.9.0
 googleapis-common-protos==1.75.0
+grpcio==1.86.0
+grpcio-status==1.86.0
 h11==0.16.0
 httpcore2==2.16.0
 httpx2==2.16.0

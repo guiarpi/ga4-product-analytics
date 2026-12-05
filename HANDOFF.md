@@ -118,7 +118,6 @@ fixes come from the owner's errors and screenshots. The window change (26 Nov) a
 export too; check `_private/POWERBI_GUIDE.md` figures against the new dashboard first.
 
 ### 5.3 · Later
-- google-auth will require `grpcio ≥ 1.83` from April 2027 (warning in the tests): bump and re-lock.
 - Local backup bundles (`../ga4-backup-*.bundle`) still contain the project ID: the owner decides.
 - Optional: move the channel spread onto `metrics.segment_spread` only if the channel numbers stay identical.
 

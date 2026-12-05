@@ -4,6 +4,7 @@
 pandas>=2.0
 plotly>=5.18
 google-cloud-bigquery>=3.17
+grpcio>=1.83         # BigQuery's transport; google-auth requires 1.83+ (post-quantum TLS) from April 2027
 jinja2>=3.1          # dashboard.html template (templates/)
 
 # Required by BigQuery's .to_dataframe() — omitting these causes a
