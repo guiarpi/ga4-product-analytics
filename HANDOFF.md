@@ -98,8 +98,13 @@ The quota reset was confirmed on 5 Dec 2026. Before heavy work, run `python gene
    (`python ci_utils.py dashboard-changed` should be false except for the brief).
 5. Ask, then commit: notebook; then the brief files and `dashboard.html`.
 
-### 5.2 · E10 — cross-session paths (queries committed, not run)
-Run `queries.purchase_paths_sql` and `cart_recovery_sql`. **Reconcile before writing anything:**
+### 5.2 · E10 — cross-session paths — **written up 5 Dec 2026**; final notebook run, rebuild and brief v6 come with E12
+Results: 252 of 4,848 purchasing sessions follow an earlier cart, 1,748 show no cart in the window;
+7.4% (6.9–8.0) of carts abandoned before checkout are bought later within 7 days with no campaign.
+Rec 2 keeps its 10% sizing; the baseline sits under its Action. `BRIEF_CONTEXT_VERSION` is now 6
+(test `test_brief_context_version_matches_notebook` keeps the two in step), so a dashboard built
+before the brief is regenerated flags the brief as out of date — do not push `dashboard.html` until then.
+Original recipe: run `queries.purchase_paths_sql` and `cart_recovery_sql`. **Reconcile before writing anything:**
 the paths add up to 4,848 purchasing sessions; the sequential path = 2,721; "earlier session"
 + "no cart seen" = 2,000. Then: a notebook subsection; under Recommendation 2, the measured
 1/7/14-day recovery rate against its 10% assumption; README and roadmap; brief context v6

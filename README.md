@@ -56,7 +56,7 @@ The dashboard is static HTML with interactivity: a funnel segment menu (all, exc
 - **Untagged and very short sessions.** 26% of sessions have no channel tag and 26,132 have no `page_view`. The checks in Section 2 show they behave like ordinary short sessions rather than bots, but GA4's own bot filtering cannot be inspected.
 - **No user-ID stitching.** `user_pseudo_id` is a cookie: a person on two devices, or who clears cookies, counts as two users, so "new" sessions and next-week return are understated for real people.
 - **Listing pages, not product categories.** `item_category` records where a product was shown (414 of 420 products appear under more than one), and 37% of `view_item` events carry no items at all.
-- **Session-scoped funnel.** 2,127 purchasing sessions fall outside the sequential funnel, most because the cart was filled in an earlier visit; 260 funnel purchases record no revenue.
+- **Session-scoped funnel.** 2,127 purchasing sessions fall outside the sequential funnel. Only 252 of them follow a cart from an earlier session of the same user; 1,748 show no cart in the window at all (a cart before it, another device or cookie, or a tracking gap — the data cannot tell which). 260 funnel purchases record no revenue.
 - **The AI brief is not deterministic.** Each run can word things differently. The prompt forbids contradicting the computed verdicts and the run is checked so that every number in the brief appears in the context it was given, but the dashboard's computed sections are the source of truth.
 
 ---

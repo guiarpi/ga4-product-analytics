@@ -28,8 +28,8 @@ medians; a lock file of the versions behind the committed outputs.
 | E5 | GitHub Pages live deployment | ✅ done | 2–3 | Medium | Low | — |
 | E6 | Statistical significance (device, channel, category) | ✅ done | 3–4 | Medium | Low | — |
 | E9 | Landing-page diagnosis: page, stock or tracking? | ✅ done | 2–3 | High | Low | — |
-| E10 | Cross-session purchase paths | next | 3–4 | Medium | Low | — |
-| E11 | Geography segment (`geo.country`) | | 2–3 | Medium | Low | — |
+| E10 | Cross-session purchase paths | ✅ done | 3–4 | Medium | Low | — |
+| E11 | Geography segment (`geo.country`) | next | 2–3 | Medium | Low | — |
 | E12 | Period-over-period comparison | | 4–6 | Medium | Medium | a second data window |
 | E7 | Power BI dashboard build | planned — step 1 done | 10–11 | Medium | Medium | E4, Windows |
 | E8 | Scheduled dashboard regeneration in CI | ✅ built — setup pending | 3–5 | Low | Medium | E4, E5 |
@@ -38,11 +38,11 @@ medians; a lock file of the versions behind the committed outputs.
 
 ## Recommended sequence
 
-**Next — close the open questions in the current findings (E10)**
-E9 (done) diagnosed Recommendation 1's landing pages. E10 accounts for the 2,127 purchasing
-sessions the sequential funnel leaves out, with the data already in hand.
+**Done — close the open questions in the current findings (E9, E10)**
+E9 diagnosed Recommendation 1's landing pages. E10 accounted for the 2,127 purchasing sessions
+the sequential funnel leaves out, and measured the abandoned-cart baseline behind Recommendation 2.
 
-**Then — widen the view (E11, E12)**
+**Next — widen the view (E11, E12)**
 A geography split is a cheap new segment for the existing funnel menu. Period-over-period
 comparison needs a second window of data; with it, the brief can reason about change, not
 just a snapshot.
@@ -388,6 +388,18 @@ in another. A user-scoped view (cart in session N, purchase in session N+k) show
 that path is and how long it takes, and tests the cart-recovery recommendation directly.
 
 **Effort:** 3–4 h | **Impact:** Medium | **Risk:** Low | **Prerequisite:** —
+
+**Done (Dec 2026).** `queries.purchase_paths_sql` gives every purchasing session one path, and
+`queries.cart_recovery_sql` follows each abandoned cart to the user's next purchase, with
+right-censoring (`metrics.purchase_path_summary`, `metrics.recovery_curve`). Results (notebook
+§3.7, dashboard Data quality and Recommendation 2):
+- Cross-session purchases are rare: 252 of 4,848 purchasing sessions (5.2%) follow a cart from
+  an earlier session, typically the next one (median 30 hours). 1,748 (36.1%) show no cart in
+  the window at all; the cause (earlier cart, another device or cookie, tracking) is unknown.
+- With no campaign, 7.4% (95% CI 6.9–8.0%) of carts abandoned before checkout are followed by a
+  purchase from the same user within 7 days, 8.1% within 14. That is the baseline a recovery
+  campaign must beat; Recommendation 2 keeps its 10% planning assumption and now says to measure
+  the lift over this baseline with a holdout group.
 
 ---
 
