@@ -42,6 +42,7 @@ from plotly.offline import get_plotlyjs
 # about the project, dataset or window is hardcoded in this script.
 from config import (DATASET, DATE_START, DATE_END, IS_PUBLIC_SAMPLE, MAX_BYTES_BILLED,
                     make_client, describe, run_query, estimate_bytes, format_bytes)
+import config
 from stats_utils import wilson_ci, chi_square, format_p
 from metrics import (site_average, flag_categories, listing_levels,
                      weak_landing_pages, mix_decomposition, diagnose_landing_page)
@@ -52,6 +53,11 @@ import queries
 
 
 WINDOW = (DATASET, DATE_START, DATE_END)   # every query takes these three
+# Queries also run on another window: the cart-tracking check (from the sample's
+# first day) and the period comparison (E12). --dry-run estimates these too.
+TRACKING_WINDOW = (DATASET, config.TRACKING_CHECK_START, DATE_END)
+CURRENT_WINDOW  = (DATASET, config.CURRENT_START, config.CURRENT_END)
+COMPARE_WINDOW  = (DATASET, config.COMPARE_START, config.COMPARE_END) if config.HAS_COMPARISON else None
 HERE = Path(__file__).resolve().parent     # paths work from any working directory
 OUTPUT = HERE / "dashboard.html"
 
@@ -64,8 +70,13 @@ DASHBOARD_QUERIES = (
     queries.category_overlap_sql, queries.price_band_sql, queries.landing_pages_sql,
     queries.landing_diagnosis_sql,
     queries.time_to_convert_sql, queries.cohort_sql, queries.cohort_channel_sql,
-    queries.purchase_paths_sql, queries.cart_recovery_sql,
+    queries.purchase_paths_sql, queries.cart_recovery_sql, queries.country_funnel_sql,
+    queries.daily_cart_events_sql,
 )
+# (builder, window) for every run outside WINDOW, so the dry run adds them up.
+OTHER_WINDOW_RUNS = [(queries.daily_cart_events_sql, TRACKING_WINDOW)] + (
+    [(queries.session_funnel_sql, CURRENT_WINDOW), (queries.session_funnel_sql, COMPARE_WINDOW)]
+    if COMPARE_WINDOW else [])
 
 args = argparse.ArgumentParser(description=__doc__.split("\n\n")[0].strip(),
                                formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -84,13 +95,16 @@ if not IS_PUBLIC_SAMPLE:
 if args.dry_run:
     total, over = 0, []
     print("\nDry run — nothing is executed or billed:")
-    for build in DASHBOARD_QUERIES:
-        n = estimate_bytes(client, build(*WINDOW))
+    # The window check runs on TRACKING_WINDOW only, not on WINDOW.
+    runs = [(b, WINDOW) for b in DASHBOARD_QUERIES if b is not queries.daily_cart_events_sql] + OTHER_WINDOW_RUNS
+    for build, window in runs:
+        n = estimate_bytes(client, build(*window))
         total += n
         flag = "  ← over the cap" if n > MAX_BYTES_BILLED else ""
         if flag:
             over.append(build.__name__)
-        print(f"  {build.__name__:<22} {format_bytes(n):>10}{flag}")
+        note = "" if window is WINDOW else f"  ({window[1]}–{window[2]})"
+        print(f"  {build.__name__:<22} {format_bytes(n):>10}{flag}{note}")
     print(f"  {'total':<22} {format_bytes(total):>10}")
     if over:
         print(f"\n{len(over)} quer{'y' if len(over) == 1 else 'ies'} would be refused — "
@@ -98,14 +112,18 @@ if args.dry_run:
     sys.exit(1 if over else 0)
 
 
-def q(build, **kwargs) -> pd.DataFrame:
-    """Run one of DASHBOARD_QUERIES for the configured window, under the cost cap.
-    kwargs go to the builder (e.g. the pages to diagnose); --dry-run estimates the
-    builder with its defaults, which scan the same tables."""
+def q(build, window=None, **kwargs) -> pd.DataFrame:
+    """Run one of DASHBOARD_QUERIES under the cost cap, on WINDOW or on a window
+    listed with it in OTHER_WINDOW_RUNS. kwargs go to the builder (e.g. the pages
+    to diagnose); --dry-run estimates the builder with its defaults, which scan
+    the same tables."""
     if build not in DASHBOARD_QUERIES:
         raise ValueError(f"{build.__name__} is not in DASHBOARD_QUERIES — add it there "
                          "so --dry-run estimates it too")
-    return run_query(client, build(*WINDOW, **kwargs))
+    window = window or WINDOW
+    if window is not WINDOW and (build, window) not in OTHER_WINDOW_RUNS:
+        raise ValueError(f"{build.__name__} on {window[1:]} is not in OTHER_WINDOW_RUNS")
+    return run_query(client, build(*window, **kwargs))
 
 # ══════════════════════════════════════════════════════════════════════════════
 # QUERIES
@@ -129,6 +147,44 @@ funnel_df["overall_cvr"] = (funnel_df["sessions"] / funnel_df["sessions"].iloc[0
 funnel_df["drop_off"]    = (100 - funnel_df["step_cvr"]).round(1)
 funnel_df["lost"]        = funnel_df["sessions"] - funnel_df["sessions"].shift(-1).fillna(funnel_df["sessions"])
 funnel_df["lost"]        = funnel_df["lost"].clip(lower=0).astype(int)
+
+# ── 1a. Cart tracking: is add_to_cart recorded on every day? ─────────────────
+# A day with product impressions but (almost) no add_to_cart is a tracking gap.
+# Before the window (public sample: from 1 Nov) it explains the start date; a gap
+# inside the window would bias every cart-based rate, so it is a warning.
+print("Checking add_to_cart tracking by day...")
+_daily = q(queries.daily_cart_events_sql, window=TRACKING_WINDOW)
+_gaps = metrics.cart_tracking_gaps(_daily)
+_before = _daily[_daily["event_date"] < DATE_START]
+cart_gap_days_before = int((_gaps["event_date"] < DATE_START).sum())
+days_before_window   = len(_before)
+cart_gaps_in_window  = _gaps[_gaps["event_date"] >= DATE_START]["event_date"].tolist()
+_lbl = lambda d: f"{int(d[6:])} {pd.Timestamp(d):%b %Y}"
+window_start_label = _lbl(DATE_START)
+check_start_label  = _lbl(config.TRACKING_CHECK_START)
+before_views     = int(_before["view_item"].sum())
+before_carts     = int(_before["add_to_cart"].sum())
+before_purchases = int(_before["purchase"].sum())
+cart_gap_min_views, cart_gap_max_pct = metrics.CART_GAP_MIN_VIEWS, metrics.CART_GAP_MAX_PCT
+if cart_gaps_in_window:
+    print(f"  WARNING: add_to_cart looks unrecorded on {len(cart_gaps_in_window)} day(s) inside the window "
+          f"({', '.join(cart_gaps_in_window[:5])}…) — cart-based rates are biased low")
+
+# ── 1c. What changed: the last month vs the comparison period (E12) ──────────
+# Same sequential funnel on each period; Newcombe 95% intervals on each change.
+has_comparison = COMPARE_WINDOW is not None
+current_label, compare_label = config.CURRENT_LABEL, config.COMPARE_LABEL
+if has_comparison:
+    print(f"Comparing {current_label} with {compare_label}...")
+    _cur  = q(queries.session_funnel_sql, window=CURRENT_WINDOW).iloc[0]
+    _prev = q(queries.session_funnel_sql, window=COMPARE_WINDOW).iloc[0]
+    period_rows = metrics.compare_periods(_cur, _prev).to_dict("records")
+    period_sessions = (int(_cur["sessions"]), int(_prev["sessions"]))
+    periods_changed_n = sum(r["changed"] for r in period_rows)
+    # December is the holiday season on the public sample: say so beside the table.
+    compare_is_december = config.COMPARE_START[4:6] == "12" and config.COMPARE_END[4:6] == "12"
+else:
+    period_rows, period_sessions, periods_changed_n, compare_is_december = [], (0, 0), 0, False
 
 # ── 1b. Unique users ──────────────────────────────────────────────────────────
 print("Querying unique users...")
@@ -274,6 +330,30 @@ notset_view_pct = float(_ns["view_pct"].iloc[0]) if len(_ns) else None
 
 channel_rows = [dict(r, cart_from_view=None if pd.isna(r["cart_from_view"]) else r["cart_from_view"])
                 for r in channel_tbl.to_dict("records")]
+
+# ── Markets (E11): the same spread test across countries ─────────────────────
+# Countries with ≥1% of sessions are compared ('(not set)' is not a market);
+# the verdict uses the channel thresholds (10pp driver, 7pp borderline).
+print("Querying the funnel by country...")
+country_raw = q(queries.country_funnel_sql)
+if int(country_raw["sessions"].sum()) != int(funnel_raw["sessions"].iloc[0]):
+    print(f"  WARNING: country sessions ({int(country_raw['sessions'].sum()):,}) != funnel sessions "
+          f"({int(funnel_raw['sessions'].iloc[0]):,})")
+_cv = metrics.segment_spread(country_raw, "country")                       # saw a product
+_cp = metrics.segment_spread(country_raw, "country", success="purchase")   # bought
+country_view_verdict = _cv["verdict"]
+country_view_spread  = _cv["spread_pp"]
+country_purch_spread = _cp["spread_pp"]
+country_view_test, country_purch_test = _cv["test"], _cp["test"]
+country_best, country_worst = _cv["best"], _cv["worst"]          # (country, saw-product %)
+country_n         = len(_cv["rows"])
+country_cover_pct = float(_cv["rows"]["share"].sum())
+_cr = _cv["rows"].sort_values(["sessions", "country"], ascending=[False, True])
+country_rows = [{"country": r["country"], "sessions": int(r["sessions"]), "share": float(r["share"]),
+                 "view_pct": float(r["rate"]), "purch_pct": float(r["purchase"] / r["sessions"] * 100),
+                 "rev_per_session": float(r["revenue"] / r["sessions"]), "low_n": int(r["purchase"]) < 30}
+                for _, r in _cr.iterrows()]
+COUNTRY_MENU_SHARE = 3.0   # the funnel menu lists only the larger markets; the table has all
 
 # ── 4. Shoppers funnel (entry at view_item) ───────────────────────────────────
 print("Querying shoppers funnel...")
@@ -421,7 +501,7 @@ cohort_pivot = cohort_df.pivot(index="cohort_week", columns="weeks_since_cohort"
 _start = _dt.date(int(DATE_START[:4]), int(DATE_START[4:6]), int(DATE_START[6:8]))
 _end   = _dt.date(int(DATE_END[:4]),   int(DATE_END[4:6]),   int(DATE_END[6:8]))
 # Window label derived from the config so prose never hardcodes the months.
-date_label = f"{_start:%b %Y} – {_end:%b %Y}"
+date_label = config.PERIOD_LABEL
 _cohort_dates = [pd.Timestamp(d).date() for d in cohort_pivot.index]
 
 _observed = pd.DataFrame(
@@ -622,36 +702,46 @@ avg_wk1 = round(float(cohort_pct_full["Week 1"].mean()), 1) if "Week 1" in cohor
 avg_wk2 = round(float(cohort_pct_full["Week 2"].mean()), 1) if "Week 2" in cohort_pct_full.columns else None
 
 # ── Retention trend ───────────────────────────────────────────────────────────
-# The average hides a trend: Week-1 return by calendar month of the cohort week
-# (full cohorts with an observed Week 1 only). Is a fall a change in channel mix
-# (more low-intent traffic) or a fall within every channel? mix_decomposition
-# answers it from the users' first-session channel.
+# The average hides a trend: Week-1 return by the month of each cohort week (the
+# month of its Thursday, which holds most of the week), full cohorts with an
+# observed Week 1 only. Months with fewer than TREND_MIN_COHORTS cohorts are not
+# compared. The first and last such months are compared in date order: is the
+# change a shift in channel mix, or a change within every channel?
+# mix_decomposition answers it from the users' first-session channel.
+TREND_MIN_COHORTS = 2
 _wk1_series = cohort_pct_full["Week 1"].dropna() if "Week 1" in cohort_pct_full.columns else pd.Series(dtype=float)
-_wk1_month = pd.to_datetime(_wk1_series.index).to_period("M")
+_wk1_month = (pd.to_datetime(_wk1_series.index) + pd.Timedelta(days=3)).to_period("M")
 wk1_by_month = [
-    {"month": m.strftime("%b"), "lo": float(g.min()), "hi": float(g.max()), "n": len(g)}
-    for m, g in _wk1_series.groupby(_wk1_month)
+    {"month": m.strftime("%b"), "lo": float(g.min()), "hi": float(g.max()), "n": len(g), "period": m}
+    for m, g in _wk1_series.groupby(_wk1_month) if len(g) >= TREND_MIN_COHORTS
 ]
 has_retention_trend = len(wk1_by_month) >= 2
 if has_retention_trend:
-    _mean = _wk1_series.groupby(_wk1_month).mean()
-    _peak_m, _trough_m = _mean.idxmax(), _mean.idxmin()
-    trend_peak   = next(r for r in wk1_by_month if r["month"] == _peak_m.strftime("%b"))
-    trend_trough = next(r for r in wk1_by_month if r["month"] == _trough_m.strftime("%b"))
+    trend_from, trend_to = wk1_by_month[0], wk1_by_month[-1]
+    _from_m, _to_m = trend_from["period"], trend_to["period"]
     # Same cohorts as the averages: full, with Week 1 inside the window.
     cohort_ch = q(queries.cohort_channel_sql)
     cohort_ch["cohort_week"] = cohort_ch["cohort_week"].astype(str)
     cohort_ch = cohort_ch[cohort_ch["cohort_week"].isin(_wk1_series.index)]
-    cohort_ch["month"] = pd.to_datetime(cohort_ch["cohort_week"]).dt.to_period("M")
+    cohort_ch["month"] = (pd.to_datetime(cohort_ch["cohort_week"]) + pd.Timedelta(days=3)).dt.to_period("M")
     _by = lambda m: (cohort_ch[cohort_ch["month"] == m].groupby("medium")[["users", "wk1_users"]].sum())
-    _a, _b = _by(_peak_m), _by(_trough_m)
+    _a, _b = _by(_from_m), _by(_to_m)
     retention_mix = mix_decomposition(_a, _b, n="users", k="wk1_users")
-    # Channels with at least 1% of the peak month's users: did each one fall?
+    retention_fell = retention_mix["rate_b"] < retention_mix["rate_a"]
+    # Is the change real? Newcombe 95% interval on the pooled Week-1 rates; if it
+    # includes zero the page says the rate held, and the mix split is not shown.
+    from stats_utils import diff_ci
+    retention_change, retention_ci_lo, retention_ci_hi = diff_ci(
+        int(_b["wk1_users"].sum()), int(_b["users"].sum()), int(_a["wk1_users"].sum()), int(_a["users"].sum()))
+    retention_changed = retention_ci_lo > 0 or retention_ci_hi < 0
+    # The lower month is December → the holiday season is the likelier reading.
+    retention_low_is_december = (_to_m if retention_fell else _from_m).month == 12
+    # Channels with at least 1% of the first month's users: did each move the same way?
     _big = _a[_a["users"] / _a["users"].sum() >= 0.01].index
     _ra = _a.loc[_big, "wk1_users"] / _a.loc[_big, "users"] * 100
     _rb = (_b.reindex(_big)["wk1_users"] / _b.reindex(_big)["users"] * 100)
     retention_channels_n    = len(_big)
-    retention_channels_fell = int((_rb < _ra).sum())
+    retention_channels_same = int(((_rb < _ra) if retention_fell else (_rb > _ra)).sum())
     retention_mix_share     = (retention_mix["mix_pp"] / retention_mix["change_pp"] * 100
                                if retention_mix["change_pp"] else 0.0)
     _top = _a["users"].sort_values(ascending=False).index[:3]
@@ -659,8 +749,10 @@ if has_retention_trend:
         {"channel": ch, "a": float(_ra[ch]), "b": float(_rb[ch])} for ch in _top if ch in _ra.index and pd.notna(_rb[ch])]
 else:
     cohort_ch = None
-    trend_peak = trend_trough = retention_mix = None
-    retention_channels_n = retention_channels_fell = 0
+    trend_from = trend_to = retention_mix = None
+    retention_fell = retention_low_is_december = retention_changed = False
+    retention_change = retention_ci_lo = retention_ci_hi = 0.0
+    retention_channels_n = retention_channels_same = 0
     retention_mix_share = 0.0
     retention_channel_examples = []
 
@@ -774,7 +866,8 @@ home_view_pct = float(_home["view_item"].iloc[0]) / float(_home["sessions"].iloc
 # to checkout), not a benchmark. Recovered checkouts complete at today's rate.
 CART_RECOVERY = 0.10
 abandoned_n      = carted_n - checkout_n
-rec2_cart_orders = round(abandoned_n * CART_RECOVERY * checkout_to_purch / 100)
+# Exact rate (not the 1-decimal display value), as in notebook 8.1, so both agree.
+rec2_cart_orders = round(abandoned_n * CART_RECOVERY * purchase_n / checkout_n) if checkout_n else 0
 rec2_cart_rev    = round(rec2_cart_orders * rev_per_purchase, 0)
 rec2_checkout_target = (checkout_n + abandoned_n * CART_RECOVERY) / carted_n * 100 if carted_n else 0.0
 
@@ -818,6 +911,10 @@ _ch_seg = channel_raw.groupby(channel_dim)[_STEPS].sum()
 _ch_seg = _ch_seg[_ch_seg["sessions"] / _ch_seg["sessions"].sum() >= 0.01].sort_values("sessions", ascending=False)
 for _ch, r in _ch_seg.iterrows():
     funnel_segments.append((f"Channel · {_ch}", _counts(r)))
+_co_seg = country_raw[(country_raw["country"] != "(not set)")
+                      & (country_raw["sessions"] / country_raw["sessions"].sum() * 100 >= COUNTRY_MENU_SHARE)]
+for _, r in _co_seg.sort_values(["sessions", "country"], ascending=[False, True]).iterrows():
+    funnel_segments.append((f"Country · {r['country']}", _counts(r)))
 
 # Returning users per cohort and week, labelled like cohort_pct (censored → NaN).
 cohort_users = cohort_pivot.copy()
@@ -842,7 +939,7 @@ chart_html = {
 #   v3 = computed verdicts, confounders, data-quality, new vs returning, significance
 #   v4 = listing-page levels, price bands, landing pages, retention trend, page recommendations
 #   v5 = landing-page diagnosis (E9): tracking / page / entry traffic per weak page
-#   v6 = purchase paths and the abandoned-cart baseline (E10)
+#   v6 = purchase paths and the abandoned-cart baseline (E10); markets (E11)
 BRIEF_CONTEXT_VERSION = 6
 brief_path = HERE / "product_brief_ga4_funnel.md"
 brief_html, brief_model, brief_stale, brief_generated = "", "AI", False, None

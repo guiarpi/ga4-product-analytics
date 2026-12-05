@@ -4,6 +4,10 @@
   <div class="card dq-card dq-callout">
     <h4 class="dq-h">2 · Data quality — read before the numbers</h4>
     <ul>
+      {% if days_before_window or cart_gaps_in_window %}<li><strong>The analysis starts on {{ window_start_label }}.</strong>
+      {% if days_before_window %}Before that, <code>add_to_cart</code> is not recorded on {{ cart_gap_days_before }} of
+      {{ days_before_window }} days while purchases continue, so a funnel there would lose its cart step.{% endif %}
+      {% if cart_gaps_in_window %}<strong>{{ cart_gaps_in_window|length }} day(s) inside the window look unrecorded too.</strong>{% endif %}</li>{% endif %}
       <li><strong>{{ ua_share|fmt('.0f') }}% of sessions carry no channel tag.</strong> They are short
       sessions, not bots, and stay in every rate; they hold {{ ua_lost_share|fmt('.0f') }}% of the
       sessions that never see a product.</li>

@@ -1,0 +1,46 @@
+{#- Markets (E11): the channel question asked of countries. Same thresholds as the
+    channel verdict (10pp driver, 7pp borderline); wording follows the verdict.
+    country_best / country_worst = (country, saw-product %). -#}
+    <h4 class="sub-h" id="markets" style="margin-top:24px">Markets</h4>
+    <p>
+{%- if country_view_verdict == "driver" %}
+    <strong>Market matters.</strong> Across the {{ country_n }} countries with at least 1% of sessions, the share
+    that saw a product ranges from <strong>{{ country_worst[1]|fmt('.1f') }}%</strong> ({{ country_worst[0] }}) to
+    <strong>{{ country_best[1]|fmt('.1f') }}%</strong> ({{ country_best[0] }}) — a <strong>{{ country_view_spread|fmt('.1f') }}pp</strong>
+    spread, over the 10pp threshold.
+{%- elif country_view_verdict == "borderline" %}
+    <strong>Markets differ, but borderline.</strong> Across the {{ country_n }} countries with at least 1% of sessions,
+    the share that saw a product ranges from {{ country_worst[1]|fmt('.1f') }}% ({{ country_worst[0] }}) to
+    {{ country_best[1]|fmt('.1f') }}% ({{ country_best[0] }}) — <strong>{{ country_view_spread|fmt('.1f') }}pp</strong>, under the
+    10pp threshold but close to it.
+{%- elif country_view_verdict == "uniform" %}
+    <strong>Market does not change the picture.</strong> Across the {{ country_n }} countries with at least 1% of
+    sessions ({{ country_cover_pct|fmt('.0f') }}% of all sessions), the share that saw a product ranges only from
+    {{ country_worst[1]|fmt('.1f') }}% ({{ country_worst[0] }}) to {{ country_best[1]|fmt('.1f') }}% ({{ country_best[0] }}):
+    a <strong>{{ country_view_spread|fmt('.1f') }}pp</strong> spread, well under the 10pp threshold, and the purchase
+    rate differs by {{ country_purch_spread|fmt('.2f') }}pp ({{ country_purch_test.p|pval }}). Every market loses most
+    sessions before a product, so the discovery leak is on the site, not in one market.
+    Markets this alike are unusual; the sample's obfuscation may flatten real differences, so check this on
+    production data.
+{%- else %}
+    Too few countries reach 1% of sessions to compare markets.
+{%- endif %}
+    </p>
+{%- if country_n >= 2 %}
+    <details class="caveat"><summary>Countries with at least 1% of sessions</summary>
+    <table class="dev-table sortable" style="margin-top:10px">
+      <thead>
+        <tr><th>Country</th><th>Sessions</th><th>Share</th><th>Saw Product</th><th>Purchase</th><th>Rev / Session</th></tr>
+      </thead>
+      <tbody>
+{% for r in country_rows -%}
+<tr><td class="dev-name" data-v="{{ r.country }}">{{ r.country }}</td><td data-v="{{ r.sessions }}">{{ r.sessions|fmt(',') }}</td><td data-v="{{ r.share }}">{{ r.share|fmt('.1f') }}%</td><td class="dev-key" data-v="{{ r.view_pct }}">{{ r.view_pct|fmt('.1f') }}%</td><td data-v="{{ r.purch_pct }}">{{ r.purch_pct|fmt('.2f') }}%{% if r.low_n %} <span title="fewer than 30 purchases">*</span>{% endif %}</td><td data-v="{{ r.rev_per_session }}">${{ r.rev_per_session|fmt(',.2f') }}</td></tr>
+{% endfor %}
+      </tbody>
+    </table>
+    <p class="table-note">Country = <code>geo.country</code> of the session's events; <code>(not set)</code> is left
+    out (not a market). * fewer than 30 purchases. Chi-square on saw-product: {{ country_view_test.p|pval }},
+    Cramér's V = {{ country_view_test.cramers_v|fmt('.3f') }}. Countries with at least {{ COUNTRY_MENU_SHARE|fmt('.0f') }}% of
+    sessions are also in the funnel menu (section 3).</p>
+    </details>
+{%- endif %}

@@ -3,7 +3,7 @@
   <div class="dq-body">
     <div class="two-col" style="gap:28px">
       <div>
-        <h4 class="dq-h">1 · A quarter of sessions have no channel tag — a tagging gap, not bots</h4>
+        <h4 class="dq-h">1 · {{ ua_share|fmt('.0f') }}% of sessions have no channel tag — a tagging gap, not bots</h4>
         <p><strong>{{ ua_sessions|fmt(',') }} sessions ({{ ua_share|fmt('.1f') }}%)</strong> carry no session-level
         <code>medium</code> on any event. In channel tables they appear as
         <code>(not set)</code>. They see a product in only <strong>{{ ua_view_pct|fmt('.1f') }}%</strong>
@@ -75,5 +75,17 @@
         {{ no_cart_seen_n|fmt(',') }} no cart is recorded in the window at all — a cart before the window starts,
         another device or cookie, or a tracking gap; this data cannot tell which.</p>
       </div>
+    </div>
+    <div class="dq-foot">
+      <h4 class="dq-h">4 · Why the analysis starts on {{ window_start_label }}: add-to-cart tracking</h4>
+      <p>{% if days_before_window %}The data begins on {{ check_start_label }}, but on
+      <strong>{{ cart_gap_days_before }} of the {{ days_before_window }} days</strong> before {{ window_start_label }}
+      <code>add_to_cart</code> is under {{ cart_gap_max_pct|fmt('.0f') }}% of product impressions — essentially not
+      recorded: {{ before_carts|fmt(',') }} carts against {{ before_views|fmt(',') }} impressions in all, while those days
+      still log {{ before_purchases|fmt(',') }} purchases. The funnel counts a purchase only after a cart, so those days
+      would lose almost every funnel purchase and pull every cart-based rate down; they are left out.
+      {% endif %}{% if cart_gaps_in_window %}<strong>Warning:</strong> inside the window, {{ cart_gaps_in_window|length }}
+      day(s) also look unrecorded ({{ cart_gaps_in_window[:5]|join(', ') }}), so cart-based rates are biased low.
+      {% else %}Inside the window, every day with at least {{ cart_gap_min_views|fmt(',') }} impressions records carts.{% endif %}</p>
     </div>
   </div>

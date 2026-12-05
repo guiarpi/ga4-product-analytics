@@ -1,0 +1,24 @@
+{#- What changed (E12): the same funnel rates in the last month and the
+    comparison period, with Newcombe 95% intervals on each change. "Changed"
+    means the interval excludes zero — real at 95%, not necessarily large. -#}
+{%- if has_comparison %}
+  <div class="card">
+    <h3 class="chart-title">What changed: {{ current_label }} vs {{ compare_label }}
+      <span class="muted">· {{ periods_changed_n }} of {{ period_rows|length }} rates moved beyond their 95% interval</span></h3>
+    <table class="dev-table" style="margin-top:10px">
+      <thead>
+        <tr><th>Rate</th><th>{{ compare_label }}</th><th>{{ current_label }}</th><th>Change</th><th>95% CI of the change</th></tr>
+      </thead>
+      <tbody>
+{% for r in period_rows -%}
+<tr><td class="dev-name">{{ r.rate }}</td><td>{{ r.previous_pct|fmt('.2f' if r.previous_pct < 2 else '.1f') }}%</td><td>{{ r.current_pct|fmt('.2f' if r.current_pct < 2 else '.1f') }}%</td><td class="dev-key">{% if r.changed %}<strong>{{ r.change_pp|fmt('+.2f' if r.current_pct < 2 else '+.1f') }}pp</strong>{% else %}{{ r.change_pp|fmt('+.2f' if r.current_pct < 2 else '+.1f') }}pp{% endif %}</td><td>{{ r.ci_lo|fmt('+.2f') }} to {{ r.ci_hi|fmt('+.2f') }}pp{% if not r.changed %} · no clear change{% endif %}</td></tr>
+{% endfor %}
+      </tbody>
+    </table>
+    <p class="table-note">Sessions: {{ period_sessions[1]|fmt(',') }} in {{ compare_label }}, {{ period_sessions[0]|fmt(',') }} in
+    {{ current_label }}. Each rate is the step's share of the step before it (or of all sessions), on the same
+    sequential funnel. Bold = the 95% interval excludes zero: the change is real at that level, which says nothing
+    about whether it is large enough to matter.{% if compare_is_december %} December is the holiday season, so a
+    change may be seasonal rather than anything the site did.{% endif %}</p>
+  </div>
+{%- endif %}

@@ -66,7 +66,7 @@
     <div class="kpi {{ ('warn' if wk1_warn else '') }}">
       <div class="kpi-label">Next-week return {{ retention_flag }}</div>
       <div class="kpi-value">{{ wk1_display }}</div>
-      <div class="kpi-sub">average of {{ wk1_n_cohorts }} weekly cohorts{% if has_retention_trend and trend_peak.month != trend_trough.month %} · {{ trend_peak.month }} {{ trend_peak.lo|fmt('.0f') }}–{{ trend_peak.hi|fmt('.0f') }}%, {{ trend_trough.month }} {{ trend_trough.lo|fmt('.0f') }}–{{ trend_trough.hi|fmt('.0f') }}%{% endif %}</div>
+      <div class="kpi-sub">average of {{ wk1_n_cohorts }} weekly cohorts{% if has_retention_trend and retention_changed %} · {{ trend_from.month }} {{ trend_from.lo|fmt('.0f') }}–{{ trend_from.hi|fmt('.0f') }}%, {{ trend_to.month }} {{ trend_to.lo|fmt('.0f') }}–{{ trend_to.hi|fmt('.0f') }}%{% endif %}</div>
     </div>
   </div>
 
@@ -128,8 +128,10 @@
     quick-add buttons on listings firing both events at once.</p>
   </div>
 
+{% include "partials/what_changed.html.j2" %}
+
   <!-- ── 3 · Is it the traffic? ─────────────────────────────────────────── -->
-  <p class="section-label" id="traffic">4 · Is it the traffic? Acquisition channels</p>
+  <p class="section-label" id="traffic">4 · Is it the traffic? Channels and markets</p>
   <div class="card">
     <div class="chart-insight">
       <div>
@@ -160,6 +162,7 @@
       * fewer than 30 purchases — the <em>purchase</em> and revenue columns are too
       noisy to compare. View-item rates rest on session counts and are unaffected.
       Channels under 1% of sessions are grouped.</p>
+{% include "partials/markets.html.j2" %}
   </div>
 
   <!-- ── 4 · Is it the device? ──────────────────────────────────────────── -->
@@ -265,7 +268,7 @@
         not had the chance to return, so those cells are <strong>blank, not 0%</strong>.</p></details>
       </div>
       <div>
-        <h3 class="chart-title">{% if has_retention_trend and trend_peak.month != trend_trough.month %}Week-1 return fell from {{ trend_peak.lo|fmt('.0f') }}–{{ trend_peak.hi|fmt('.0f') }}% in {{ trend_peak.month }} cohorts to {{ trend_trough.lo|fmt('.0f') }}–{{ trend_trough.hi|fmt('.0f') }}% in {{ trend_trough.month }}{% else %}{{ wk1_display }} of a weekly cohort returns the next week{% endif %} <span class="muted">· % of each cohort with a session in each later week</span></h3>
+        <h3 class="chart-title">{% if has_retention_trend and retention_changed %}Week-1 return {{ "fell" if retention_fell else "rose" }} from {{ trend_from.lo|fmt('.0f') }}–{{ trend_from.hi|fmt('.0f') }}% in {{ trend_from.month }} cohorts to {{ trend_to.lo|fmt('.0f') }}–{{ trend_to.hi|fmt('.0f') }}% in {{ trend_to.month }}{% else %}{{ wk1_display }} of a weekly cohort returns the next week{% endif %} <span class="muted">· % of each cohort with a session in each later week</span></h3>
         {{ charts.cohort|safe }}
       </div>
     </div>
