@@ -103,6 +103,21 @@ Every query and every number in the text follows. Cohorts are Monday-anchored:
 if the window starts mid-week, the first cohort is a partial week, and it is
 shown in grey and left out of the averages automatically.
 
+On the public sample the window defaults to 26 Nov 2020 – 31 Jan 2021: the sample
+starts on 1 Nov, but `add_to_cart` is missing on most days before 26 Nov, and the
+page's Data quality section shows that check on every run. If a day inside your
+window has product impressions but no carts, the run prints a warning and the page
+says cart-based rates are biased low.
+
+The "What changed" block compares the window's last calendar month with an earlier
+period (on the public sample, December 2020). For your own data set both ends, or
+neither (no block):
+
+```bash
+export GA4_COMPARE_START="20231001"
+export GA4_COMPARE_END="20231231"
+```
+
 ---
 
 ## 4 · Pre-flight checks
@@ -240,4 +255,4 @@ definition and the retention window need mapping to the product.
 
 ---
 
-*Last updated: 20 November 2026*
+*Last updated: 5 December 2026*

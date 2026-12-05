@@ -3,12 +3,13 @@
 Roadmap for extending this project. Items are grounded in the specific gaps and
 unanswered questions from the current analysis — not generic best practice.
 
-**Current state (2026-11-21):** E1–E6 are done. The analysis answers, in order: where the
+**Current state (2026-12-05):** E1–E6 and E9–E12 are done. The analysis answers, in order: where the
 funnel leaks (including landing pages), whether it is the traffic, the device or the
 catalogue (listing pages and price bands), whether visitors come back (with the trend and
 new vs returning), and what to do — three recommendations sized in revenue — plus a
 data-quality section and an AI-written brief checked against the computed results. All
-against the GA4 public e-commerce sample (Nov 2020 – Jan 2021).
+against the GA4 public e-commerce sample, 26 Nov 2020 – 31 Jan 2021 (the sample starts on
+1 Nov, but `add_to_cart` is missing on most days before 26 Nov).
 
 Engineering work done alongside, outside the E-list: all SQL in one shared module
 (`queries.py`); the page as Jinja2 templates; a pytest suite run by GitHub Actions on every
@@ -29,25 +30,25 @@ medians; a lock file of the versions behind the committed outputs.
 | E6 | Statistical significance (device, channel, category) | ✅ done | 3–4 | Medium | Low | — |
 | E9 | Landing-page diagnosis: page, stock or tracking? | ✅ done | 2–3 | High | Low | — |
 | E10 | Cross-session purchase paths | ✅ done | 3–4 | Medium | Low | — |
-| E11 | Geography segment (`geo.country`) | next | 2–3 | Medium | Low | — |
-| E12 | Period-over-period comparison | | 4–6 | Medium | Medium | a second data window |
+| E11 | Geography segment (`geo.country`) | ✅ done | 2–3 | Medium | Low | — |
+| E12 | Period-over-period comparison | ✅ done | 4–6 | Medium | Medium | a second data window |
 | E7 | Power BI dashboard build | planned — step 1 done | 10–11 | Medium | Medium | E4, Windows |
-| E8 | Scheduled dashboard regeneration in CI | ✅ built — setup pending | 3–5 | Low | Medium | E4, E5 |
+| E8 | Scheduled dashboard regeneration in CI | ✅ built and set up — first run pending | 3–5 | Low | Medium | E4, E5 |
 
 ---
 
 ## Recommended sequence
 
 **Done — close the open questions in the current findings (E9, E10)**
-E9 diagnosed Recommendation 1's landing pages. E10 accounted for the 2,127 purchasing sessions
+E9 diagnosed Recommendation 1's landing pages. E10 accounted for the purchasing sessions
 the sequential funnel leaves out, and measured the abandoned-cart baseline behind Recommendation 2.
 
-**Next — widen the view (E11, E12)**
-A geography split is a cheap new segment for the existing funnel menu. Period-over-period
-comparison needs a second window of data; with it, the brief can reason about change, not
-just a snapshot.
+**Done — widen the view (E11, E12)**
+Markets are uniform (E11), and January is compared with December (E12). Running E12 exposed a
+tracking gap — `add_to_cart` missing on most days 1–25 Nov 2020 — so the window now starts on
+26 Nov 2020 and every figure was recomputed.
 
-**Last — platform extensions (E7, E8)**
+**Next — platform extensions (E7, E8)**
 Power BI and scheduled regeneration carry platform dependencies or secret management. Their
 value is marginal once the analysis is complete. Test CI is already in place, so E8 is only
 the scheduled BigQuery run.
@@ -380,8 +381,8 @@ landing traffic — campaign or partner links without UTM tags are the first sus
 
 ### E10 · Cross-session purchase paths
 
-**Goal:** Account for the 2,127 purchasing sessions outside the sequential funnel — 2,000 of
-them with no add-to-cart in the same session.
+**Goal:** Account for the purchasing sessions outside the sequential funnel (2,127 on the
+original 1 Nov window — 2,000 of them with no add-to-cart in the same session).
 
 **Why it matters:** the session-scoped funnel undercounts buyers who cart in one visit and pay
 in another. A user-scoped view (cart in session N, purchase in session N+k) shows how large
@@ -393,11 +394,13 @@ that path is and how long it takes, and tests the cart-recovery recommendation d
 `queries.cart_recovery_sql` follows each abandoned cart to the user's next purchase, with
 right-censoring (`metrics.purchase_path_summary`, `metrics.recovery_curve`). Results (notebook
 §3.7, dashboard Data quality and Recommendation 2):
-- Cross-session purchases are rare: 252 of 4,848 purchasing sessions (5.2%) follow a cart from
-  an earlier session, typically the next one (median 30 hours). 1,748 (36.1%) show no cart in
-  the window at all; the cause (earlier cart, another device or cookie, tracking) is unknown.
-- With no campaign, 7.4% (95% CI 6.9–8.0%) of carts abandoned before checkout are followed by a
-  purchase from the same user within 7 days, 8.1% within 14. That is the baseline a recovery
+- Cross-session purchases are rare: 231 of 3,626 purchasing sessions (6.4%) follow a cart from
+  an earlier session, typically the next one (median 24 hours). 643 (17.7%) show no cart in the
+  window at all; the cause (earlier cart, another device or cookie, tracking) is unknown. On the
+  original 1 Nov window that group was 1,748 — most of it the November add-to-cart gap found in
+  E12, which is why the window now starts on 26 Nov.
+- With no campaign, 7.6% (95% CI 7.0–8.2%) of carts abandoned before checkout are followed by a
+  purchase from the same user within 7 days, 8.3% within 14. That is the baseline a recovery
   campaign must beat; Recommendation 2 keeps its 10% planning assumption and now says to measure
   the lift over this baseline with a holdout group.
 
@@ -412,6 +415,13 @@ reusing the existing funnel builder and significance helpers.
 
 **Effort:** 2–3 h | **Impact:** Medium | **Risk:** Low | **Prerequisite:** —
 
+**Done (Dec 2026).** `queries.country_funnel_sql` and `metrics.segment_spread` (channel thresholds:
+10pp driver, 7–10pp borderline). Across the 16 countries with at least 1% of sessions (81% of all),
+product reach runs from 18.5% (Germany) to 21.3% (Italy): a 2.8pp spread, "uniform"; purchase rates
+differ by 0.43pp (p = 0.820). Markets this alike are unusual, so the page says to check on production
+data. Countries with at least 3% of sessions are in the funnel menu; all 16 are in a table under
+section 4 (notebook §4.4).
+
 ---
 
 ### E12 · Period-over-period comparison
@@ -424,6 +434,17 @@ acts on. The public sample covers only three months, so this needs a second expo
 of the window.
 
 **Effort:** 4–6 h | **Impact:** Medium | **Risk:** Medium | **Prerequisite:** a second data window
+
+**Done (Dec 2026).** The window's last month against `GA4_COMPARE_START/END`, both run on the same
+funnel, with Newcombe 95% intervals (`stats_utils.diff_ci`, `metrics.compare_periods`). The first
+plan, January against November 2020, failed a check: November's saw → carted rate was 8.5% against
+January's 19.6% because `add_to_cart` was not recorded on most days 1–25 Nov. So the window now
+starts on 26 Nov (the check runs on every build) and the public sample compares January 2021 with
+December 2020, the only earlier full month tracked, with a holiday caveat. Result: saw → carted fell
+from 30.3% to 19.6% and session → purchase from 1.15% to 0.69%, both beyond their intervals; cart →
+checkout and checkout → purchase show no clear change (notebook §3.8, dashboard section 3). The same
+run changed the retention trend: on the new window December and January cohorts return at about the
+same rate (3.8% vs 3.6%, within noise), so the page now tests a trend before explaining one.
 
 ---
 

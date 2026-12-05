@@ -1,6 +1,6 @@
 # Handoff — GA4 product analytics
 
-**For:** any agent (or person) picking up this repo. **As of:** 5 Dec 2026 (E9 finished; E10 next).
+**For:** any agent (or person) picking up this repo. **As of:** 5 Dec 2026 (E9–E12 finished; E8's first run next).
 Read this, then `CLAUDE.md` (local, gitignored: conventions and rules) and `README.md` (the
 analysis). Section 5 is the agreed to-do list, in order.
 
@@ -10,12 +10,13 @@ analysis). Section 5 is the agreed to-do list, in order.
 
 | Item | State |
 |---|---|
-| Branch | `main`, in sync with GitHub (E9 notebook, brief and dashboard committed 5 Dec) |
-| Tests | 133 pass offline (`python -m pytest -q`), `pyflakes` clean; GitHub Actions `tests` green on 3.11–3.13 |
-| Live dashboard | https://guiarpi.github.io/ga4-product-analytics/dashboard.html — includes E9's diagnosed Recommendation 1 |
-| BigQuery quota | Free tier, 1 TB of scanned bytes per month. Ran out on 22 Nov; reset 1 Dec and confirmed 5 Dec. A full notebook run or dashboard rebuild scans ~17 GB: dry-run first |
-| Workflow `regenerate dashboard` (E8) | Set up (secrets + keyless auth verified) and **disabled** until the quota resets |
-| AI brief | Committed (`product_brief_ga4_funnel.md` + `product_brief_context.json`), context **v5**, regenerated 5 Dec by Gemini; every number traces to the context (57,996 is now `landings_by_diagnosis`) |
+| Branch | `main`, in sync with GitHub (E9–E12 and the window change pushed 5 Dec) |
+| **Analysis window** | **26 Nov 2020 – 31 Jan 2021** (was 1 Nov). `add_to_cart` is missing on 20 of the 25 days before 26 Nov; `config.DATE_START` defaults to 20201126 and the check (§2.3, Data quality 4) runs on every build |
+| Tests | 141 pass offline (`python -m pytest -q`), `pyflakes` clean; GitHub Actions `tests` on 3.11–3.13 |
+| Live dashboard | https://guiarpi.github.io/ga4-product-analytics/dashboard.html |
+| BigQuery quota | Free tier, 1 TB of scanned bytes per month (reset 1 Dec). A full notebook run or dashboard rebuild scans ~16 GB: dry-run first |
+| Workflow `regenerate dashboard` (E8) | Set up (secrets + keyless auth verified) and still **disabled**: first manual run needs the owner's OK |
+| AI brief | Committed, context **v6**, Gemini, 5 Dec. Every number traces to the context; `brief_checks.py` sends a draft that breaks a wording rule back once (the 5 Dec draft broke two and was fixed) |
 | Power BI (E7) | Step 1 done (guide + data export). **Report build waits for the owner's go-ahead** |
 
 ---
@@ -45,7 +46,7 @@ analysis). Section 5 is the agreed to-do list, in order.
 
 ---
 
-## 3 · What was done (Nov 2026)
+## 3 · What was done (Nov – Dec 2026)
 
 | Block | What | Key commits |
 |---|---|---|
@@ -59,7 +60,11 @@ analysis). Section 5 is the agreed to-do list, in order.
 | Part B — docs | Notebook renumbered 1–9, plus a section on the 113 extra `session_start` events (105 sessions log it more than once); PNG charts on GitHub (kaleido); README rewritten; docs moved to `docs/`; `POWERBI_GUIDE.md` made private; `requirements-lock.txt`; screenshot; roadmap | `413d558` … `1d5af63` |
 | History rewrites | (1) removed 17 Claude and 2 Cursor attribution trailers; (2) replaced the project ID with `your-gcp-project` in every commit and dropped `FunnelImport.ipynb` and `HW_20260428.ipynb`. All earlier hashes changed. Local backup bundles sit next to the repo (`../ga4-backup-*.bundle`), and still contain the ID: deleting them is the owner's call | — |
 | E9 — landing-page diagnosis | Landed vs reached-from-inside visitors, week by week. Apparel, Drinkware and `store.html` = **entry traffic**; the Dino Game Tee page = **tracking** (`view_item` silent 30 Nov 2020 – 17 Jan 2021), left out of the sizing: Recommendation 1 = ~253 orders, $9.0k–$18.0k | `d2c280d`, `41ef4c0`, `e52468d`; notebook §3.4 run 5 Dec |
-| E10–E12 groundwork | Queries, metrics and tests, **not run**: cross-session paths and cart recovery; country funnel and `segment_spread`; comparison window and `diff_ci` / `compare_periods` | `0641e9c`, `fea02f5`, `f9e0dcf` |
+| E10 — purchase paths | 231 of 3,626 purchasing sessions follow an earlier cart, 643 show none in the window; with no campaign 7.6% (7.0–8.2) of carts abandoned before checkout are bought within 7 days — the baseline under Recommendation 2 (sizing kept at 10%) | 5 Dec |
+| E11 — markets | 16 countries ≥1% of sessions: 2.8pp spread in product reach → uniform; countries ≥3% in the funnel menu; table in section 4 | 5 Dec |
+| E12 — what changed | Jan 2021 vs Dec 2020 (holiday caveat): saw → carted 30.3% → 19.6%, session → purchase 1.15% → 0.69%, both real at 95% | 5 Dec |
+| Window change | Found while running E12: `add_to_cart` missing 1–25 Nov 2020. Window moved to 26 Nov; every number recomputed (CVR 0.77% → 0.98%, saw → carted 19.8% → 26.3%). Retention trend now tests the change first: Dec vs Jan is within noise, so no trend is claimed | 5 Dec |
+| Brief checks | `brief_checks.py`: forbidden wording (confirms/proves, failing/broken, benchmark, product page) → one revision request; survivors printed for review | 5 Dec |
 | E7 step 1 | `pbi_*` extracts (built from the dashboard's own SQL; all 23 dashboard queries byte-identical); `powerbi_export.py`; private guide rewritten | `4c42ba5`, `64e5ef5`, `8a6c70b` |
 | E8 | Weekly and manual keyless rebuild; brief tracked; setup script run and verified; workflow paused | `f8eeee7`, `7a35deb`, `890ce4f` |
 
@@ -76,10 +81,12 @@ analysis). Section 5 is the agreed to-do list, in order.
 | Cost | 5 GB per-query cap (`GA4_MAX_BYTES_BILLED`); dry run before heavy work |
 | Charts on GitHub | Static PNG beside each interactive chart (kaleido), drawn by `charts.py` |
 | Docs | Runbook and roadmap in `docs/`; Power BI guide in `_private/` (gitignored) |
-| E12 periods | Configurable window `GA4_COMPARE_START/END`; on the public sample Jan 2021 vs Nov 2020 (holiday December left out) |
+| Analysis window (5 Dec) | Start on 26 Nov 2020 for everything (not a hybrid of windows); disclose the gap in Data quality |
+| E12 periods (5 Dec) | Configurable `GA4_COMPARE_START/END`; on the public sample Jan 2021 vs **Dec 2020** (November's cart tracking is broken), with a holiday caveat |
+| E10 sizing (5 Dec) | Keep Recommendation 2's 10% assumption; show the measured no-campaign baseline beside it |
+| Autonomy (5 Dec) | The owner pre-approved routine, verified commits and pushes; still ask on risky, costly or judgement calls (E8 enable, E7, deletions, history) |
 | E8 | Keyless Workload Identity Federation (no service-account key); the reviewed brief is tracked and CI never writes one; weekly + manual, commit only on a real change |
 | E7 data route | Files from `powerbi_export.py` under the cost cap (the BigQuery connector has no cap) |
-| Waiting for the quota | Wait for the 1 Dec reset rather than enable billing |
 
 ---
 
@@ -87,52 +94,33 @@ analysis). Section 5 is the agreed to-do list, in order.
 
 The quota reset was confirmed on 5 Dec 2026. Before heavy work, run `python generate_dashboard.py --dry-run`.
 
-### 5.1 · E9 — finish the notebook — **done 5 Dec 2026** (kept as the recipe for later runs)
-1. `jupyter nbconvert --to notebook --execute --inplace ga4_funnel_analysis.ipynb`
+### Recipe for a full run (used for E9–E12)
+1. `python generate_dashboard.py --dry-run` (~16 GB in all).
+2. `jupyter nbconvert --to notebook --execute --inplace ga4_funnel_analysis.ipynb`
    (`--inplace` writes only on success; Gemini may return 503, and §9.5 retries, then skips).
-2. Re-save the JSON: `json.dumps(nb, indent=1, ensure_ascii=False)`, no trailing newline.
-3. Accept only if: execution counts 1..N with no gaps, no errors, output in every code cell,
-   8 PNG charts, and the brief says `Context v5` with **every number traceable** to
-   `product_brief_context.json` (totals by diagnosis are in the context; $k figures are rounded from it).
-4. `python generate_dashboard.py`; check the page against the committed one
-   (`python ci_utils.py dashboard-changed` should be false except for the brief).
-5. Ask, then commit: notebook; then the brief files and `dashboard.html`.
+3. Re-save the JSON: `json.dumps(nb, indent=1, ensure_ascii=False)`, no trailing newline.
+4. Accept only if: execution counts 1..N, no errors, output in every code cell, 8 PNG charts,
+   the brief says `Context v6`, `brief_checks.rule_breaks` finds nothing, and **every number
+   traces** to `product_brief_context.json` ($k figures are rounded from it).
+5. `python generate_dashboard.py`; read the page text against the notebook (sizing must agree).
+6. README key findings, roadmap, this file; secret scan; commit and push.
 
-### 5.2 · E10 — cross-session paths — **written up 5 Dec 2026**; final notebook run, rebuild and brief v6 come with E12
-Results: 252 of 4,848 purchasing sessions follow an earlier cart, 1,748 show no cart in the window;
-7.4% (6.9–8.0) of carts abandoned before checkout are bought later within 7 days with no campaign.
-Rec 2 keeps its 10% sizing; the baseline sits under its Action. `BRIEF_CONTEXT_VERSION` is now 6
-(test `test_brief_context_version_matches_notebook` keeps the two in step), so a dashboard built
-before the brief is regenerated flags the brief as out of date — do not push `dashboard.html` until then.
-Original recipe: run `queries.purchase_paths_sql` and `cart_recovery_sql`. **Reconcile before writing anything:**
-the paths add up to 4,848 purchasing sessions; the sequential path = 2,721; "earlier session"
-+ "no cart seen" = 2,000. Then: a notebook subsection; under Recommendation 2, the measured
-1/7/14-day recovery rate against its 10% assumption; README and roadmap; brief context v6
-(bump `BRIEF_CONTEXT_VERSION` in both `generate_dashboard.py` and notebook §9.3). Ask before
-committing.
-
-### 5.3 · E11 — geography (committed, not run)
-Add `country_funnel_sql` to `DASHBOARD_QUERIES`; "Country · …" options (≥1% of sessions) in the
-funnel menu; a markets line in section 4 from `metrics.segment_spread` (verdict wording
-conditional); a notebook subsection in section 4. Optionally move the channel spread onto
-`segment_spread`, but only if the channel numbers stay identical.
-
-### 5.4 · E12 — period comparison (committed, not run)
-Run the funnel and revenue for `config.CURRENT_*` (Jan 2021) and `config.COMPARE_*` (Nov 2020);
-a "What changed" block from `metrics.compare_periods` (each change with its Newcombe interval;
-`changed` means significant, not important; say December is left out for the holiday season);
-a notebook subsection; both periods in the brief context.
-
-### 5.5 · E8 — first real run
+### 5.1 · E8 — first real run (next; needs the owner's OK)
 With the owner's OK: `gh workflow enable "regenerate dashboard"`, then run it from the Actions
 tab. Check: the keyless auth works, the dry run passes, **the project ID does not appear in the
 log**, and no commit is made when only the date changed.
 
-### 5.6 · E7 — Power BI report (only when the owner says go)
+### 5.2 · E7 — Power BI report (only when the owner says go)
 Needs Windows (a PC, or a Windows 11 for ARM VM) and one `python powerbi_export.py` run (~11 GB).
 Follow `_private/POWERBI_GUIDE.md`. The export refuses to write unless `fct_sessions` reproduces
 the funnel. QA every figure against the same run's dashboard. Nobody can open Power BI here, so
-fixes come from the owner's errors and screenshots.
+fixes come from the owner's errors and screenshots. The window change (26 Nov) applies to the
+export too; check `_private/POWERBI_GUIDE.md` figures against the new dashboard first.
+
+### 5.3 · Later
+- google-auth will require `grpcio ≥ 1.83` from April 2027 (warning in the tests): bump and re-lock.
+- Local backup bundles (`../ga4-backup-*.bundle`) still contain the project ID: the owner decides.
+- Optional: move the channel spread onto `metrics.segment_spread` only if the channel numbers stay identical.
 
 ### Always, after any of the above
 Update the README key findings if headline numbers change; update the roadmap status; update
@@ -153,8 +141,16 @@ Update the README key findings if headline numbers change; update the roadmap st
   loudly otherwise).
 - **Round the site rate only for display.** Sizing uses the exact rate: a rounded 21.2% moved
   Recommendation 1 by 7 sessions.
-- **The LLM brief** sometimes adds figures up or picks a cause. Rules 2 and 12 of the prompt
-  forbid it; check every brief with the traceability script before committing it.
+- **The LLM brief** sometimes adds figures up, picks a cause, or mixes a figure across groups
+  (it once gave the entry-traffic pages' "from inside" range using the tracking page's rate).
+  The context now states per-diagnosis ranges and totals; check every brief before committing.
+- **Look at the raw daily events before comparing periods.** E12's first comparison (Jan vs Nov)
+  showed a 11pp "change" that was a tracking gap. `daily_cart_events_sql` + `cart_tracking_gaps`
+  now guard the cart step; other events have no such check yet.
+- **Rounded display rates must not feed sizing.** Recommendation 2 differed by one order between
+  notebook and dashboard until both used the exact checkout → purchase rate.
+- **Peak/trough is not a direction.** The retention trend compared the highest and lowest months and
+  always said "fell"; it now compares months in date order and tests the change first.
 
 ---
 
@@ -166,9 +162,10 @@ Update the README key findings if headline numbers change; update the roadmap st
 | `metrics.py`, `stats_utils.py` | Rules and statistics (tested) |
 | `generate_dashboard.py`, `templates/`, `charts.py` | The dashboard |
 | `ga4_funnel_analysis.ipynb` | The analysis, Sections 1–9 |
-| `config.py` | Env-var settings, cost cap, comparison window |
+| `config.py` | Env-var settings, cost cap, window (26 Nov default), comparison window |
+| `brief_checks.py` | Wording checks on the LLM brief (tested) |
 | `powerbi_export.py` | Power BI data (E7) |
 | `.github/workflows/`, `ci/`, `ci_utils.py` | Tests CI; scheduled keyless rebuild (E8) |
 | `docs/DASHBOARD_GUIDE.md`, `docs/future_enhancements.md` | Runbook; roadmap |
 | `CLAUDE.md` (gitignored) | Session rules and conventions |
-| `~/.claude/projects/…ga4-product-analytics/memory/` | Agent memory: one note per pending item (`e9-notebook-pending`, `e10/e11/e12-pending`, `e7-status`, `e8-status`) |
+| `~/.claude/projects/…ga4-product-analytics/memory/` | Agent memory: one note per item (`e7-status`, `e8-status`, `cart-tracking-gap`, `autonomy-level`, …) |
