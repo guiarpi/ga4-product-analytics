@@ -1,6 +1,6 @@
 # Handoff — GA4 product analytics
 
-**For:** any agent (or person) picking up this repo. **As of:** 5 Dec 2026 (E9–E12 finished; E8's first run next).
+**For:** any agent (or person) picking up this repo. **As of:** 5 Dec 2026 (E8–E12 finished; E7 waits for the owner).
 Read this, then `CLAUDE.md` (local, gitignored: conventions and rules) and `README.md` (the
 analysis). Section 5 is the agreed to-do list, in order.
 
@@ -12,10 +12,10 @@ analysis). Section 5 is the agreed to-do list, in order.
 |---|---|
 | Branch | `main`, in sync with GitHub (E9–E12 and the window change pushed 5 Dec) |
 | **Analysis window** | **26 Nov 2020 – 31 Jan 2021** (was 1 Nov). `add_to_cart` is missing on 20 of the 25 days before 26 Nov; `config.DATE_START` defaults to 20201126 and the check (§2.3, Data quality 4) runs on every build |
-| Tests | 141 pass offline (`python -m pytest -q`), `pyflakes` clean; GitHub Actions `tests` on 3.11–3.13 |
+| Tests | 142 pass offline (`python -m pytest -q`), `pyflakes` clean; GitHub Actions `tests` on 3.11–3.13 |
 | Live dashboard | https://guiarpi.github.io/ga4-product-analytics/dashboard.html |
 | BigQuery quota | Free tier, 1 TB of scanned bytes per month (reset 1 Dec). A full notebook run or dashboard rebuild scans ~16 GB: dry-run first |
-| Workflow `regenerate dashboard` (E8) | Set up (secrets + keyless auth verified) and still **disabled**: first manual run needs the owner's OK |
+| Workflow `regenerate dashboard` (E8) | **Enabled** (weekly, Mondays 06:17 UTC). First manual run 5 Dec: keyless auth, dry run (15.4 GB) and rebuild passed; project ID absent from the log. It committed once because the footer's Python patch release differed (3.13.13 local vs 3.13.18 on the runner); `ci_utils` now ignores that |
 | AI brief | Committed, context **v6**, Gemini, 5 Dec. Every number traces to the context; `brief_checks.py` sends a draft that breaks a wording rule back once (the 5 Dec draft broke two and was fixed) |
 | Power BI (E7) | Step 1 done (guide + data export). **Report build waits for the owner's go-ahead** |
 
@@ -66,7 +66,7 @@ analysis). Section 5 is the agreed to-do list, in order.
 | Window change | Found while running E12: `add_to_cart` missing 1–25 Nov 2020. Window moved to 26 Nov; every number recomputed (CVR 0.77% → 0.98%, saw → carted 19.8% → 26.3%). Retention trend now tests the change first: Dec vs Jan is within noise, so no trend is claimed | 5 Dec |
 | Brief checks | `brief_checks.py`: forbidden wording (confirms/proves, failing/broken, benchmark, product page) → one revision request; survivors printed for review | 5 Dec |
 | E7 step 1 | `pbi_*` extracts (built from the dashboard's own SQL; all 23 dashboard queries byte-identical); `powerbi_export.py`; private guide rewritten | `4c42ba5`, `64e5ef5`, `8a6c70b` |
-| E8 | Weekly and manual keyless rebuild; brief tracked; setup script run and verified; workflow paused | `f8eeee7`, `7a35deb`, `890ce4f` |
+| E8 | Weekly and manual keyless rebuild; brief tracked; setup script run and verified; enabled and first run 5 Dec | `f8eeee7`, `7a35deb`, `890ce4f` |
 
 ---
 
@@ -105,10 +105,10 @@ The quota reset was confirmed on 5 Dec 2026. Before heavy work, run `python gene
 5. `python generate_dashboard.py`; read the page text against the notebook (sizing must agree).
 6. README key findings, roadmap, this file; secret scan; commit and push.
 
-### 5.1 · E8 — first real run (next; needs the owner's OK)
-With the owner's OK: `gh workflow enable "regenerate dashboard"`, then run it from the Actions
-tab. Check: the keyless auth works, the dry run passes, **the project ID does not appear in the
-log**, and no commit is made when only the date changed.
+### 5.1 · E8 — done (5 Dec)
+Enabled and run by hand. Watch the Monday runs: on the static sample they should make no commit.
+A commit then means a real change (e.g. a Plotly or Python minor upgrade in the lock file) —
+check it. A manual dispatch once sat queued with no job for 10+ minutes; a fresh dispatch ran.
 
 ### 5.2 · E7 — Power BI report (only when the owner says go)
 Needs Windows (a PC, or a Windows 11 for ARM VM) and one `python powerbi_export.py` run (~11 GB).

@@ -33,7 +33,7 @@ medians; a lock file of the versions behind the committed outputs.
 | E11 | Geography segment (`geo.country`) | ✅ done | 2–3 | Medium | Low | — |
 | E12 | Period-over-period comparison | ✅ done | 4–6 | Medium | Medium | a second data window |
 | E7 | Power BI dashboard build | planned — step 1 done | 10–11 | Medium | Medium | E4, Windows |
-| E8 | Scheduled dashboard regeneration in CI | ✅ built and set up — first run pending | 3–5 | Low | Medium | E4, E5 |
+| E8 | Scheduled dashboard regeneration in CI | ✅ Done (first run 5 Dec 2026) | 3–5 | Low | Medium | E4, E5 |
 
 ---
 
@@ -308,8 +308,10 @@ screenshots and a PDF export linked from the README.
 demand), keyless auth via Workload Identity Federation instead of a service-account key, a dry
 run under the cost cap before any query, and a commit only when the page changed in more than
 its generated date (`ci_utils.py`). The reviewed AI brief is now tracked and embedded as it is;
-CI never writes a brief. **Pending:** the one-time setup (`ci/setup_gcp_wif.sh`, run by the
-owner) and a first run after the BigQuery quota resets. The plan below is the original one,
+CI never writes a brief. Setup run by the owner; first manual
+run 5 Dec 2026 (keyless auth, dry run and rebuild passed, project ID masked in the log); enabled
+weekly. The change check also ignores the footer's Python patch release, which the runner moves
+on its own. The plan below is the original one,
 kept for the record; the key-based steps were replaced by the keyless setup.
 
 **Goal:** A GitHub Actions workflow that regenerates `dashboard.html` on a

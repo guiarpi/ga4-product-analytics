@@ -189,7 +189,8 @@ To set it up on a fork: **Settings → Pages → Source: Deploy from a branch �
 Monday (06:17 UTC) and on demand (**Actions → regenerate dashboard → Run workflow**).
 It installs `requirements-lock.txt`, dry-runs first (so it stops before any query
 over the cost cap), regenerates, and commits `dashboard.html` **only if it changed
-in anything but its generated date** (`ci_utils.py dashboard-changed`). On the static
+in anything but its generated date** or the Python patch release in its footer
+(`ci_utils.py dashboard-changed`). On the static
 public sample a scheduled run therefore makes no commit; on a live GA4 export it keeps
 the page current.
 
