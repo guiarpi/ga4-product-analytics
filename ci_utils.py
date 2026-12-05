@@ -7,7 +7,8 @@ regenerate_dashboard.yml, roadmap E8).
     python ci_utils.py dashboard-changed
 
 compares the freshly generated dashboard.html with the committed one, ignoring
-the "Generated YYYY-MM-DD" stamps. It prints changed=true/false (and writes it
+the "Generated YYYY-MM-DD" stamps and the Python patch release in the footer
+(the runner's 3.13.x moves on its own and changes no output). It prints changed=true/false (and writes it
 to $GITHUB_OUTPUT when run in Actions), so the workflow commits only when the
 page really changed — on a static dataset, a weekly run changes nothing else.
 """
@@ -19,15 +20,16 @@ import sys
 from pathlib import Path
 
 DATE_STAMP = re.compile(r"\b([Gg]enerated) \d{4}-\d{2}-\d{2}\b")
+PYTHON_PATCH = re.compile(r"\b(Python \d+\.\d+)\.\d+\b")
 
 
 def without_dates(html: str) -> str:
-    """The page with its generated-date stamps neutralised."""
-    return DATE_STAMP.sub(r"\1 <date>", html)
+    """The page with its generated-date stamps and Python patch release neutralised."""
+    return PYTHON_PATCH.sub(r"\1.<patch>", DATE_STAMP.sub(r"\1 <date>", html))
 
 
 def meaningful_change(old_html: str, new_html: str) -> bool:
-    """True if the pages differ in anything but their generated dates."""
+    """True if the pages differ in anything but their generated dates or Python patch release."""
     return without_dates(old_html) != without_dates(new_html)
 
 

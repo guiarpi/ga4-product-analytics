@@ -97,4 +97,4 @@ jobs:
 
       - name: Nothing to commit
         if: steps.setup.outputs.configured == 'true' && steps.diff.outputs.changed != 'true'
-        run: echo "dashboard.html changed only in its generated date — no commit."
+        run: echo "dashboard.html changed only in its generated date or Python patch release — no commit."
