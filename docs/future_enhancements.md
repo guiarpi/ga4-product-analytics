@@ -278,8 +278,8 @@ logic as DAX measures rather than pre-baked columns.
 | Step | What changes | Estimate |
 |---|---|---|
 | ✅ Bring the build guide up to date | Story order, data quality, new vs returning, significance, listing pages and price bands, landing diagnosis, retention trend, recommendations, Phase 5 interactions, glossary names, current QA numbers | done |
-| ✅ Data from `queries.py`, not hand-copied SQL | `pbi_*` extract builders reuse the dashboard's query text; `powerbi_export.py` (files under the cost cap, or `--sql-only` for the connector) | done |
-| Run the export | `python powerbi_export.py` (~11 GB on the public sample; needs BigQuery quota) | 0.25 h |
+| ✅ Data from `queries.py`, not hand-copied SQL | `pbi_*` extract builders reuse the dashboard's query text; `powerbi_export.py` (files under the cost cap, or `--sql-only` for the connector); E10 purchase paths and cart recovery, and the market tests (E11), added 6 Dec 2026 | done |
+| Run the export | `python powerbi_export.py` (~9 GB on the public sample) | 0.25 h |
 | Build the model | Import the files; date, weeks-since and funnel-step tables; relationships; `_Measures` | 1 h |
 | Write the DAX measures | Funnel and continue rates, Wilson intervals, revenue and exact medians, untagged sensitivity, channel spread and verdict, listing status and carts at stake, retention with censoring, mix-adjusted trend, recommendation sizes | 2.5 h |
 | Build the pages | One per question (2–8) plus method and glossary; conclusion titles as measures | 3 h |
