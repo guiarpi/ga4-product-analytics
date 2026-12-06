@@ -18,8 +18,9 @@ BI's BigQuery connector has no per-query cost cap.
 
 Besides the row-level tables, the run writes the outputs of the rules DAX
 cannot express well, computed with the dashboard's own functions (metrics.py,
-stats_utils.py): listing-page levels, the landing-page diagnosis and the
-significance tests.
+stats_utils.py): listing-page levels, the landing-page diagnosis, the
+significance tests (including the market spread, E11), the purchase-path
+summary and the right-censored cart-recovery curve (E10).
 """
 
 import argparse
@@ -31,7 +32,8 @@ import pandas as pd
 
 import config
 import queries
-from metrics import diagnose_landing_page, listing_levels, weak_landing_pages
+from metrics import (PATH_ORDER, diagnose_landing_page, listing_levels, purchase_path_summary, recovery_curve,
+                     segment_spread, weak_landing_pages)
 from stats_utils import chi_square
 
 HERE = Path(__file__).resolve().parent
@@ -45,7 +47,10 @@ EXTRACTS = (
     ("dim_users", queries.pbi_users_sql),
     ("fct_user_activity", queries.pbi_user_activity_sql),
     ("agg_cohort_channel", queries.cohort_channel_sql),
+    ("fct_purchase_paths", queries.purchase_paths_sql),     # E10: one row per purchasing session
+    ("fct_cart_recovery", queries.cart_recovery_sql),       # E10: one row per cart with no purchase in its session
 )
+RECOVERY_DAYS = (1, 7, 14)
 # Inputs to the pre-computed tables (aggregates, small).
 INPUTS = (("listing_labels", queries.category_sql), ("landing_pages", queries.landing_pages_sql))
 
@@ -77,6 +82,22 @@ def cohort_flags(cohorts: pd.DataFrame) -> pd.DataFrame:
     d["full_cohort"] = week >= config.START
     d["week1_observed"] = [(w + pd.Timedelta(days=13).to_pytimedelta()) <= config.END for w in week]
     return d
+
+
+def e10_tables(paths: pd.DataFrame, carts: pd.DataFrame) -> dict:
+    """E10 summaries, with the dashboard's functions: one row per purchase path
+    (sessions, share, revenue, exact medians since the earlier cart) and the
+    recovery curve for every cart, carts abandoned before checkout (the
+    dashboard's Recommendation 2 baseline) and carts abandoned inside it. Only
+    carts with N days left in the window count at N days (right-censoring)."""
+    summary = purchase_path_summary(paths).rename_axis("path").reset_index()
+    curves = []
+    for label, checkout in (("all carts", None), ("abandoned before checkout", False),
+                            ("abandoned in checkout", True)):
+        c = recovery_curve(carts, days=RECOVERY_DAYS, checkout=checkout)
+        c.insert(0, "carts", label)
+        curves.append(c)
+    return {"agg_purchase_paths": summary, "agg_cart_recovery": pd.concat(curves, ignore_index=True)}
 
 
 def precompute(sessions: pd.DataFrame, labels: pd.DataFrame, landing: pd.DataFrame, run) -> dict:
@@ -123,8 +144,29 @@ def precompute(sessions: pd.DataFrame, labels: pd.DataFrame, landing: pd.DataFra
         ch.groupby("channel_group").agg(n=("session_key", "size"), saw=("saw_product", "sum")), "saw")
     vis = sessions[sessions["visitor_type"].isin(["new", "returning"])]
     add("new vs returning × purchase", vis.groupby("visitor_type").agg(n=("session_key", "size"), purchased=("purchased", "sum")), "purchased")
+    # Markets (E11): countries with at least 1% of sessions, '(not set)' left out — the
+    # dashboard's segment_spread rule. fct_sessions[country] uses country_funnel_sql's expression.
+    if "country" in sessions:
+        by_country = (sessions.groupby("country")
+                      .agg(sessions=("session_key", "size"), view_item=("saw_product", "sum"),
+                           purchase=("purchased", "sum")).reset_index())
+        for label, success in (("saw a product", "view_item"), ("purchase", "purchase")):
+            sp = segment_spread(by_country, "country", success=success)
+            if sp["test"]:
+                t = sp["test"]
+                tests.append({"test": f"country × {label} (1%+ markets)", "chi2": t["chi2"], "dof": t["dof"],
+                              "p": t["p"], "cramers_v": t["cramers_v"]})
     out["stats_tests"] = pd.DataFrame(tests)
     return out
+
+
+def path_mismatches(paths: pd.DataFrame, sessions: pd.DataFrame) -> dict:
+    """The purchase paths must cover every purchasing session, and their
+    sequential path must be the funnel's purchases. Returns what disagrees."""
+    seq = PATH_ORDER[0]                              # 'sequential, in one session'
+    want = {"purchasing sessions": int(sessions["purchased_any_order"].sum()), seq: int(sessions["purchased"].sum())}
+    got = {"purchasing sessions": len(paths), seq: int((paths["path"] == seq).sum())}
+    return {k: (got[k], want[k]) for k in want if got[k] != want[k]}
 
 
 def main(argv=None) -> int:
@@ -161,6 +203,7 @@ def main(argv=None) -> int:
     labels, landing = (run(b(*window())) for _, b in INPUTS)
     frames["agg_cohort_channel"] = cohort_flags(frames["agg_cohort_channel"])
     frames.update(precompute(frames["fct_sessions"], labels, landing, run))
+    frames.update(e10_tables(frames["fct_purchase_paths"], frames["fct_cart_recovery"]))
 
     # Reconcile before writing: the session table must be the dashboard's funnel.
     funnel = run(queries.session_funnel_sql(*window())).iloc[0]
@@ -170,6 +213,10 @@ def main(argv=None) -> int:
     bad = {k: (v, int(funnel[k])) for k, v in checks.items() if v != int(funnel[k])}
     if bad:
         print(f"ERROR: fct_sessions does not reconcile with the funnel: {bad}")
+        return 1
+    bad_paths = path_mismatches(frames["fct_purchase_paths"], s)
+    if bad_paths:
+        print(f"ERROR: fct_purchase_paths does not reconcile with fct_sessions: {bad_paths}")
         return 1
 
     for name, df in frames.items():

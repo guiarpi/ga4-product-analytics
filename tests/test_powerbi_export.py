@@ -61,3 +61,47 @@ def test_price_band_dimension_comes_from_queries():
                         pd.DataFrame({"landing_page": [], "sessions": [], "view_item": []}), run=lambda sql: None)
     assert list(out["dim_price_band"]["price_band"]) == [label for _, label in queries.PRICE_BANDS]
 
+
+def test_extracts_include_the_e10_tables():
+    names = dict(pe.EXTRACTS)
+    assert names["fct_purchase_paths"] is queries.purchase_paths_sql
+    assert names["fct_cart_recovery"] is queries.cart_recovery_sql
+
+
+def test_e10_tables_use_the_dashboard_rules():
+    paths = pd.DataFrame({"path": ["sequential, in one session"] * 3 + ["carted in an earlier session"] * 2
+                                   + ["no cart seen in the window"],
+                          "revenue": [10.0, 20.0, 30.0, 5.0, 7.0, 0.0],
+                          "hours_since_cart": [None, None, None, 10.0, 30.0, None],
+                          "sessions_since_cart": [None, None, None, 1, 3, None]})
+    # Cart 3 has only 2 days left: it counts at 1 day, not at 7 (right-censoring).
+    carts = pd.DataFrame({"reached_checkout": [False, False, False, True],
+                          "hours_to_next_purchase": [12.0, 100.0, None, None],
+                          "hours_left": [500.0, 500.0, 48.0, 500.0]})
+    out = pe.e10_tables(paths, carts)
+    ps = out["agg_purchase_paths"].set_index("path")
+    assert list(ps.index)[0] == "sequential, in one session" and ps.loc["sequential, in one session", "sessions"] == 3
+    assert ps.loc["carted in an earlier session", "median_hours_since_cart"] == 20.0
+    rc = out["agg_cart_recovery"].set_index(["carts", "days"])
+    assert rc.loc[("abandoned before checkout", 1), "eligible_carts"] == 3
+    assert rc.loc[("abandoned before checkout", 7), "eligible_carts"] == 2
+    assert rc.loc[("abandoned before checkout", 7), "recovered"] == 2
+    assert rc.loc[("all carts", 14), "eligible_carts"] == 3
+
+
+def test_path_check_catches_a_mismatch():
+    s = pd.DataFrame({"purchased_any_order": [True, True, True, False], "purchased": [True, True, False, False]})
+    ok = pd.DataFrame({"path": ["sequential, in one session"] * 2 + ["no cart seen in the window"]})
+    assert pe.path_mismatches(ok, s) == {}
+    assert pe.path_mismatches(ok.iloc[:2], s) == {"purchasing sessions": (2, 3)}
+
+
+def test_country_tests_follow_segment_spread():
+    s = _sessions()
+    s["country"] = ["United States"] * 700 + ["India"] * 590 + ["(not set)"] * 10
+    out = pe.precompute(s, pd.DataFrame({"item_category": [], "parent_node": [], "n_source_labels": [],
+                        "source_labels": [], "viewing_sessions": [], "median_price": []}),
+                        pd.DataFrame({"landing_page": [], "sessions": [], "view_item": []}), run=lambda sql: None)
+    tests = out["stats_tests"].set_index("test")
+    assert {"country × saw a product (1%+ markets)", "country × purchase (1%+ markets)"} <= set(tests.index)
+    assert tests.loc["country × saw a product (1%+ markets)", "dof"] == 1      # (not set) is not a market
