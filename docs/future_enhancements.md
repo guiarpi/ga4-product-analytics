@@ -422,7 +422,9 @@ reusing the existing funnel builder and significance helpers.
 product reach runs from 18.5% (Germany) to 21.3% (Italy): a 2.8pp spread, "uniform"; purchase rates
 differ by 0.43pp (p = 0.820). Markets this alike are unusual, so the page says to check on production
 data. Countries with at least 3% of sessions are in the funnel menu; all 16 are in a table under
-section 4 (notebook §4.4).
+section 4 (notebook §4.4). Since 6 Dec 2026 the channel verdict uses `segment_spread` too (checked
+identical on the run: 9.6pp, borderline, χ² 942), and both apply the thresholds to the spread at one
+decimal, as shown.
 
 ---
 

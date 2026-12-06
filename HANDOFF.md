@@ -121,7 +121,6 @@ window and E10–E12 on 6 Dec 2026. The export also writes E10 (`fct_purchase_pa
 
 ### 5.3 · Later
 - Local backup bundles (`../ga4-backup-*.bundle`) still contain the project ID: the owner decides.
-- Optional: move the channel spread onto `metrics.segment_spread` only if the channel numbers stay identical.
 
 ### Always, after any of the above
 Update the README key findings if headline numbers change; update the roadmap status; update
