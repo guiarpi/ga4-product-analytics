@@ -114,8 +114,9 @@ check it. A manual dispatch once sat queued with no job for 10+ minutes; a fresh
 Needs Windows (a PC, or a Windows 11 for ARM VM) and one `python powerbi_export.py` run (~11 GB).
 Follow `_private/POWERBI_GUIDE.md`. The export refuses to write unless `fct_sessions` reproduces
 the funnel. QA every figure against the same run's dashboard. Nobody can open Power BI here, so
-fixes come from the owner's errors and screenshots. The window change (26 Nov) applies to the
-export too; check `_private/POWERBI_GUIDE.md` figures against the new dashboard first.
+fixes come from the owner's errors and screenshots. The guide was aligned with the 26 Nov
+window and E10–E12 on 6 Dec 2026 (export dry run ~7 GB); E10's paths and recovery curve and
+the country chi-squares are not exported yet — add them when the build starts.
 
 ### 5.3 · Later
 - Local backup bundles (`../ga4-backup-*.bundle`) still contain the project ID: the owner decides.
