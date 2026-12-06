@@ -277,6 +277,13 @@ if _ch_total != int(funnel_raw["sessions"].iloc[0]):
     print(f"  WARNING: channel sessions ({_ch_total:,}) != funnel sessions "
           f"({int(funnel_raw['sessions'].iloc[0]):,}) — check the session_attrs join")
 
+# Spread in saw-a-product rate across real channels: metrics.segment_spread, the
+# same rule as markets — channels with at least 1% of sessions, '(not set)' left
+# out (a tagging gap, not a channel). Computed before small channels are grouped.
+_ch_spread = metrics.segment_spread(channel_tbl, "channel")
+if _ch_spread["verdict"] == "too few segments":          # other data: compare whatever exists
+    _ch_spread = metrics.segment_spread(channel_tbl, "channel", min_share=0.0, exclude=())
+
 # Collapse channels under 1% of sessions into one row so the chart is not
 # dominated by noise from tiny denominators.
 _small = channel_tbl["sessions"] / _ch_total < 0.01
@@ -296,16 +303,10 @@ channel_tbl["rev_per_session"]   = channel_tbl["revenue"] / channel_tbl["session
 channel_tbl["low_n"]             = channel_tbl["purchase"] < 30
 channel_tbl = channel_tbl.sort_values("sessions", ascending=False).reset_index(drop=True)
 
-# Spread in view-item rate across real channels (excludes the "other" bucket
-# and "(not set)", which are not channels anyone can act on).
-_ch_rank = channel_tbl[~channel_tbl["channel"].str.startswith(("other (", "(not set)"))]
-if _ch_rank.empty:
-    _ch_rank = channel_tbl
-_best_ch  = _ch_rank.loc[_ch_rank["view_pct"].idxmax()]
-_worst_ch = _ch_rank.loc[_ch_rank["view_pct"].idxmin()]
-channel_view_spread = round(float(_best_ch["view_pct"] - _worst_ch["view_pct"]), 1)
-best_view_channel,  best_view_pct  = _best_ch["channel"],  float(_best_ch["view_pct"])
-worst_view_channel, worst_view_pct = _worst_ch["channel"], float(_worst_ch["view_pct"])
+_ch_rank = channel_tbl[channel_tbl["channel"].isin(_ch_spread["rows"]["channel"])]   # the channels compared
+channel_view_spread = round(_ch_spread["spread_pp"], 1)
+best_view_channel,  best_view_pct  = _ch_spread["best"]
+worst_view_channel, worst_view_pct = _ch_spread["worst"]
 _ch_rps = _ch_rank[~_ch_rank["low_n"]]
 top_rev_channel = (_ch_rps.loc[_ch_rps["rev_per_session"].idxmax(), "channel"]
                    if len(_ch_rps) else None)
@@ -313,14 +314,14 @@ top_rev_rps     = (float(_ch_rps["rev_per_session"].max()) if len(_ch_rps) else 
 
 # 10pp is the decision threshold: below it, every channel loses roughly the
 # same share of visitors before a product page — the leak is on the site.
-channel_is_driver = channel_view_spread >= 10
-# Within 3pp of the threshold the verdict is reported as borderline rather than
-# settled — a few points of obfuscation noise could move it either way.
-channel_borderline = 7 <= channel_view_spread < 10
+# Within 3pp of it the verdict is borderline rather than settled — a few points
+# of obfuscation noise could move it either way.
+channel_is_driver  = _ch_spread["verdict"] == "driver"
+channel_borderline = _ch_spread["verdict"] == "borderline"
 
 # E6 — the spread is tested too, but with this many sessions even a trivial gap
 # is "significant"; the site-vs-traffic verdict rests on practical size (10pp).
-channel_test = chi_square(_ch_rank["view_item"], _ch_rank["sessions"])
+channel_test = _ch_spread["test"]
 
 # Sessions with no session-level medium are excluded from the spread, but they
 # are a large block and they move the site average, so they are disclosed.

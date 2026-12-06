@@ -288,7 +288,10 @@ def segment_spread(df: pd.DataFrame, segment: str, success: str = "view_item", b
     spread in points, a chi-square test with Cramér's V, and a verdict on
     practical size: "driver" (≥ SPREAD_DRIVER_PP), "borderline"
     (≥ SPREAD_BORDERLINE_PP) or "uniform". Significance alone never decides it:
-    with large samples almost any gap is significant."""
+    with large samples almost any gap is significant. The thresholds apply to the
+    spread at one decimal, as the pages show it, so a 9.96pp spread shown as
+    "10.0pp" is a driver; spread_pp itself is returned unrounded.
+    Used for channels (section 4) and countries (E11)."""
     from stats_utils import chi_square
     total = float(df[base].sum())
     d = df[~df[segment].isin(exclude)].copy()
@@ -299,8 +302,9 @@ def segment_spread(df: pd.DataFrame, segment: str, success: str = "view_item", b
     if len(d) < 2:
         return {"rows": d, "spread_pp": 0.0, "verdict": "too few segments", "test": None, "best": None, "worst": None}
     spread = float(d["rate"].iloc[0] - d["rate"].iloc[-1])
-    verdict = ("driver" if spread >= SPREAD_DRIVER_PP else
-               "borderline" if spread >= SPREAD_BORDERLINE_PP else "uniform")
+    shown = round(spread, 1)
+    verdict = ("driver" if shown >= SPREAD_DRIVER_PP else
+               "borderline" if shown >= SPREAD_BORDERLINE_PP else "uniform")
     return {"rows": d, "spread_pp": spread, "verdict": verdict,
             "test": chi_square(d[success], d[base]),
             "best": (d[segment].iloc[0], float(d["rate"].iloc[0])),

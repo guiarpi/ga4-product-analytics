@@ -216,6 +216,15 @@ def test_segment_spread_verdict_follows_practical_size_not_significance():
     assert s["test"]["p"] < 0.001 and s["verdict"] == "uniform"    # significant, but a 1pp gap
 
 
+def test_segment_spread_verdict_uses_the_spread_as_shown():
+    # 9.96pp is shown as 10.0pp, so it must not be called borderline; 6.96 → 7.0 is borderline.
+    for gap, verdict in ((9.96, "driver"), (9.94, "borderline"), (6.96, "borderline"), (6.94, "uniform")):
+        df = pd.DataFrame({"channel": ["a", "b"], "sessions": [100000, 100000],
+                           "view_item": [20000 + int(gap * 1000), 20000]})
+        s = segment_spread(df, "channel")
+        assert abs(s["spread_pp"] - gap) < 1e-9 and s["verdict"] == verdict, gap
+
+
 # ── E12: compare_periods ──────────────────────────────────────────────────────
 from metrics import compare_periods
 
