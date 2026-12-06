@@ -58,7 +58,7 @@ analysis). Section 5 is the agreed to-do list, in order.
 | Phase 4 — polish | Conclusion titles; funnel counts and continue rates; heatmap (Week 0 out, every row labelled, partial week grey); one colour scheme; phone layout | `b9ef423` |
 | Phase 5 — interactivity | Funnel segment menu (includes new/returning), calculator, sort and view toggles, sortable tables, section menu | `f3ec76d` |
 | Part B — docs | Notebook renumbered 1–9, plus a section on the 113 extra `session_start` events (105 sessions log it more than once); PNG charts on GitHub (kaleido); README rewritten; docs moved to `docs/`; `POWERBI_GUIDE.md` made private; `requirements-lock.txt`; screenshot; roadmap | `413d558` … `1d5af63` |
-| History rewrites | (1) removed 17 Claude and 2 Cursor attribution trailers; (2) replaced the project ID with `your-gcp-project` in every commit and dropped `FunnelImport.ipynb` and `HW_20260428.ipynb`. All earlier hashes changed. Local backup bundles sit next to the repo (`../ga4-backup-*.bundle`), and still contain the ID: deleting them is the owner's call | — |
+| History rewrites | (1) removed 17 Claude and 2 Cursor attribution trailers; (2) replaced the project ID with `your-gcp-project` in every commit and dropped `FunnelImport.ipynb` and `HW_20260428.ipynb`. All earlier hashes changed. The local backup bundles of the old history were deleted on 6 Dec 2026 at the owner's request | — |
 | E9 — landing-page diagnosis | Landed vs reached-from-inside visitors, week by week. Apparel, Drinkware and `store.html` = **entry traffic**; the Dino Game Tee page = **tracking** (`view_item` silent 30 Nov 2020 – 17 Jan 2021), left out of the sizing: Recommendation 1 = ~253 orders, $9.0k–$18.0k | `d2c280d`, `41ef4c0`, `e52468d`; notebook §3.4 run 5 Dec |
 | E10 — purchase paths | 231 of 3,626 purchasing sessions follow an earlier cart, 643 show none in the window; with no campaign 7.6% (7.0–8.2) of carts abandoned before checkout are bought within 7 days — the baseline under Recommendation 2 (sizing kept at 10%) | 5 Dec |
 | E11 — markets | 16 countries ≥1% of sessions: 2.8pp spread in product reach → uniform; countries ≥3% in the funnel menu; table in section 4 | 5 Dec |
@@ -120,7 +120,6 @@ window and E10–E12 on 6 Dec 2026. The export also writes E10 (`fct_purchase_pa
 `stats_tests`, and checks the purchase paths against `fct_sessions` before writing.
 
 ### 5.3 · Later
-- Local backup bundles (`../ga4-backup-*.bundle`) still contain the project ID: the owner decides.
 
 ### Always, after any of the above
 Update the README key findings if headline numbers change; update the roadmap status; update
