@@ -23,7 +23,7 @@ From 267,358 sessions (26 Nov 2020 – 31 Jan 2021) in the [public obfuscated GA
 - **Most carts are abandoned — and some come back on their own.** 65% of carting sessions (9,292 of 14,268) never begin checkout, the largest loss once a shopper has shown purchase intent. With no campaign, 7.6% of carts abandoned before checkout (95% CI 7.0–8.2%) are followed by a purchase from the same user within 7 days: the baseline a recovery campaign has to beat.
 - **Six product-type listing pages cart below average.** Against a 29.7% product-type average, 6 of 12 sit below with 95% confidence; Bags, Women's and Men's / Unisex hold 1,054 of the 1,678 carts at stake. Price is a confounder: items at $10–20 are carted at 16.3%, items at $30–50 at 8.7%.
 - **January converted less than December.** Saw → carted fell from 30.3% to 19.6% and session → purchase from 1.15% to 0.69%, both beyond their 95% intervals; December is the holiday season, so the change may be seasonal.
-- **Next-week return is low and flat.** It averages 3.7% against an 8% planning target; December and January cohorts return at about the same rate (3.8% vs 3.6%, within sampling noise), so there is no trend to explain.
+- **Next-week return is low, and lower for December's new users.** Cohorts are new users only (the 4.2% already known before the window come back at 16.8% and would inflate the first weeks). Week-1 return averages 3.3% against an 8% planning target; January cohorts return more than December's (3.5% vs 3.2%, +0.3pp, beyond the 95% interval), within every channel rather than through a change in mix. December is the holiday season, so the gap is likely seasonal.
 - **Returning sessions buy at 4.5× the rate of new ones** (2.34% vs 0.52%) — partly self-selection, so re-engaged users are sized between the two rates.
 - **Device is not the lever:** purchase rates differ by 0.06pp across desktop, mobile and tablet (χ² p = 0.315).
 
@@ -41,7 +41,7 @@ The notebook, the dashboard and this README share one numbering: one question pe
 | 4 | **Is it the traffic?** | The funnel by the session's own channel and by country, each with a chi-square test and Cramér's V |
 | 5 | **Is it the device?** | The funnel by device, with Wilson intervals and a chi-square test |
 | 6 | **Where in the catalogue?** | Shoppers funnel; seen → carted by product-type listing page (flagged only when the whole 95% interval is below average); price bands |
-| 7 | **Do they come back?** | Weekly cohort retention (censored cells blank, partial first week excluded), its trend (tested, then split into channel mix and within-channel change), new vs returning |
+| 7 | **Do they come back?** | Weekly cohort retention of new users (users already known before the window left out, censored cells blank, partial first week excluded), its trend (tested, then split into channel mix and within-channel change), new vs returning |
 | 8 | **What should we do?** | Three recommendations in one format: problem, action, sized revenue, metric and target, confidence, main risk |
 | 9 | **AI-written product brief** | The computed results and verdicts, as JSON, to an LLM; the brief is checked against them and embedded in the dashboard |
 

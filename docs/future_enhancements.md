@@ -448,7 +448,11 @@ December 2020, the only earlier full month tracked, with a holiday caveat. Resul
 from 30.3% to 19.6% and session → purchase from 1.15% to 0.69%, both beyond their intervals; cart →
 checkout and checkout → purchase show no clear change (notebook §3.8, dashboard section 3). The same
 run changed the retention trend: on the new window December and January cohorts return at about the
-same rate (3.8% vs 3.6%, within noise), so the page now tests a trend before explaining one.
+same rate (3.8% vs 3.6%, within noise), so the page now tests a trend before explaining one. A later
+fix (8 Dec) made the cohorts acquisition cohorts of new users only: 4.2% of users arrive on a return
+visit, so their real first week is earlier, and they had inflated the first cohorts. On new users
+Week-1 return is 3.3%, and January cohorts return more than December's (3.2% → 3.5%, beyond the
+95% interval, within every channel): a seasonal dip in December rather than noise.
 
 ---
 

@@ -100,9 +100,12 @@ export GA4_DATE_START="20240101"   # YYYYMMDD, inclusive
 export GA4_DATE_END="20240331"
 ```
 
-Every query and every number in the text follows. Cohorts are Monday-anchored:
-if the window starts mid-week, the first cohort is a partial week, and it is
-shown in grey and left out of the averages automatically.
+Every query and every number in the text follows. Cohorts are new users only
+(GA4's `ga_session_number` is 1 on their first session in the window): users
+already known before the window start are left out and counted on the page,
+because counted as new they inflate the earliest cohorts. Cohorts are
+Monday-anchored: if the window starts mid-week, the first cohort is a partial
+week, and it is shown in grey and left out of the averages automatically.
 
 On the public sample the window defaults to 26 Nov 2020 – 31 Jan 2021: the sample
 starts on 1 Nov, but `add_to_cart` is missing on most days before 26 Nov, and the
