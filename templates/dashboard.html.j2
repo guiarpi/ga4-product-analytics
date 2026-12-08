@@ -262,10 +262,19 @@
         <strong>{{ ((avg_wk2 ~ '%') if avg_wk2 else '—') }}</strong>{% if wk1_warn %}, {{ (WK1_TARGET - avg_wk1)|fmt('.1f') }}pp below
         the {{ WK1_TARGET|fmt('.0f') }}% planning target (an assumption, not a benchmark){% endif %}.</p>
         {% include "partials/retention_trend.html.j2" %}
-        <details class="caveat"><summary>Two boundary effects in the cohorts</summary>
+        <details class="caveat"><summary>Boundary effects in the cohorts</summary>
         {% include "partials/partial_cohort_note.html.j2" %}
         <p><strong>2 · Recent cohorts are right-censored.</strong> A user who joined in the final week has
-        not had the chance to return, so those cells are <strong>blank, not 0%</strong>.</p></details>
+        not had the chance to return, so those cells are <strong>blank, not 0%</strong>.</p>
+        {% if cohort_known_n -%}
+        <p><strong>3 · Users already known before the window are left out.</strong>
+        {{ cohort_known_n|fmt(',') }} users ({{ cohort_known_pct|fmt('.1f') }}%) arrive in the window on a
+        return visit (GA4's session number is above 1), so their real first week is earlier and
+        unobserved.{% if cohort_known_wk1 is not none and cohort_new_wk1 is not none %} They return the next
+        week at {{ cohort_known_wk1|fmt('.1f') }}% against {{ cohort_new_wk1|fmt('.1f') }}% for new users{% endif %};
+        counted as new, they piled into the first weeks and made those cohorts look far stickier than they
+        are.</p>
+        {%- endif %}</details>
       </div>
       <div>
         <h3 class="chart-title">{% if has_retention_trend and retention_changed %}Week-1 return {{ "fell" if retention_fell else "rose" }} from {{ trend_from.lo|fmt('.0f') }}–{{ trend_from.hi|fmt('.0f') }}% in {{ trend_from.month }} cohorts to {{ trend_to.lo|fmt('.0f') }}–{{ trend_to.hi|fmt('.0f') }}% in {{ trend_to.month }}{% else %}{{ wk1_display }} of a weekly cohort returns the next week{% endif %} <span class="muted">· % of each cohort with a session in each later week</span></h3>
@@ -312,8 +321,9 @@
       least {{ (SCROLL_KEPT * 100)|fmt('.0f') }}% of its usual level. <em>Page</em>: the same with behaviour collapsing, or
       inside visitors also seeing products at under half the site rate. <em>Entry traffic</em>: the page works for inside
       visitors ({{ INSIDE_LIFT_PP }}pp or more above landing ones). Thresholds are analyst-set.</p>
-      <p><strong>Retention.</strong> Monday-anchored weekly cohorts by first session in the window;
-      right-censored cells are blank, and a partial first week is excluded from the averages. The retention
+      <p><strong>Retention.</strong> Monday-anchored weekly cohorts of new users (GA4 session number 1 on
+      their first session in the window); users already known before it are left out. Right-censored cells
+      are blank, and a partial first week is excluded from the averages. The retention
       trend splits a change in Week-1 return into channel mix and within-channel change, using the channel of
       each user's first session.</p>
     </div>

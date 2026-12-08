@@ -69,7 +69,7 @@ DASHBOARD_QUERIES = (
     queries.channel_funnel_sql, queries.shoppers_funnel_sql, queries.category_sql,
     queries.category_overlap_sql, queries.price_band_sql, queries.landing_pages_sql,
     queries.landing_diagnosis_sql,
-    queries.time_to_convert_sql, queries.cohort_sql, queries.cohort_channel_sql,
+    queries.time_to_convert_sql, queries.cohort_sql, queries.cohort_channel_sql, queries.cohort_coverage_sql,
     queries.purchase_paths_sql, queries.cart_recovery_sql, queries.country_funnel_sql,
     queries.daily_cart_events_sql,
 )
@@ -517,15 +517,33 @@ cohort_pct = cohort_pivot.div(cohort_pivot[0], axis=0).multiply(100).round(1)
 
 # ── Partial first cohort guard ────────────────────────────────────────────────
 # Cohort weeks are Monday-anchored, so when DATE_START is not a Monday the first
-# bucket only contains the tail of that week. It has a much smaller base and
-# therefore much higher variance — it is an artefact of the window boundary,
-# not a behavioural signal, and must be excluded from the averages.
+# bucket only holds the users acquired on the window's first days: a part-week,
+# not comparable with full weeks, so it is excluded from the averages. (Its old
+# high Week-1 rate was not noise: it came from users already known before the
+# window, who are now left out of every cohort — see the coverage below.)
 partial_first        = _cohort_dates[0] < _start
 partial_label        = str(_cohort_dates[0]) if partial_first else None
 partial_days         = (_dt.timedelta(days=6) - (_start - _cohort_dates[0])).days + 1 if partial_first else None
 partial_n            = int(cohort_pivot[0].iloc[0]) if partial_first else None
 first_full_label     = str(_cohort_dates[1]) if partial_first and len(_cohort_dates) > 1 else None
 first_full_n         = int(cohort_pivot[0].iloc[1]) if partial_first and len(cohort_pivot) > 1 else None
+
+# ── Who the cohorts cover ─────────────────────────────────────────────────────
+# Cohorts are new users (ga_session_number 1 on their first session in the
+# window). Users already known before the window are left out — a left-censoring
+# boundary effect: they are not new, they return far more often, and they
+# concentrate in the first weeks. Disclosed with their own next-week return.
+_cov = q(queries.cohort_coverage_sql).iloc[0]
+cohort_users_all    = int(_cov["users"])
+cohort_known_n      = int(_cov["known_users"])
+cohort_known_pct    = cohort_known_n / cohort_users_all * 100 if cohort_users_all else 0.0
+cohort_known_wk1    = (float(_cov["known_returned"]) / float(_cov["known_observed"]) * 100
+                       if int(_cov["known_observed"]) else None)
+cohort_new_wk1      = (float(_cov["new_returned"]) / float(_cov["new_observed"]) * 100
+                       if int(_cov["new_observed"]) else None)
+if int(_cov["new_users"]) != int(cohort_pivot[0].sum()):
+    print(f"  WARNING: cohort users ({int(cohort_pivot[0].sum()):,}) != new users in the coverage "
+          f"query ({int(_cov['new_users']):,})")
 
 cohort_pct.index   = cohort_pct.index.astype(str)
 cohort_pct.columns = [f"Week {c}" for c in cohort_pct.columns]
@@ -941,7 +959,8 @@ chart_html = {
 #   v4 = listing-page levels, price bands, landing pages, retention trend, page recommendations
 #   v5 = landing-page diagnosis (E9): tracking / page / entry traffic per weak page
 #   v6 = purchase paths and the abandoned-cart baseline (E10); markets (E11)
-BRIEF_CONTEXT_VERSION = 6
+#   v7 = acquisition cohorts (new users only) and the users left out of them
+BRIEF_CONTEXT_VERSION = 7
 brief_path = HERE / "product_brief_ga4_funnel.md"
 brief_html, brief_model, brief_stale, brief_generated = "", "AI", False, None
 if brief_path.exists():

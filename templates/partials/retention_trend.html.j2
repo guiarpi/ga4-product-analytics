@@ -13,10 +13,11 @@
 <strong>No clear change:</strong> the difference ({{ retention_change|fmt('+.1f') }}pp, 95% CI
 {{ retention_ci_lo|fmt('+.1f') }} to {{ retention_ci_hi|fmt('+.1f') }}pp) is within sampling noise, so there is no
 trend to explain.
-{%- elif retention_mix_share|abs < 50 -%}
+{%- elif retention_mix_share < 50 -%}
 <strong>It is not a change in traffic mix.</strong> At {{ trend_from.month }}'s channel mix,
-{{ trend_to.month }} cohorts would still have returned {{ retention_mix.rate_b_at_a_mix|fmt('.1f') }}%: the mix
-explains {{ retention_mix_share|fmt('.0f') }}% of the {{ "fall" if retention_fell else "rise" }}. Return {{ "fell" if retention_fell else "rose" }} within
+{{ trend_to.month }} cohorts would {% if retention_mix_share < 0 %}have returned{% else %}still have returned{% endif %} {{ retention_mix.rate_b_at_a_mix|fmt('.1f') }}%:
+{% if retention_mix_share < 0 %}the shift in channel mix worked against the {{ "fall" if retention_fell else "rise" }}, so all of it
+happened within channels{% else %}the mix explains {{ retention_mix_share|fmt('.0f') }}% of the {{ "fall" if retention_fell else "rise" }}{% endif %}. Return {{ "fell" if retention_fell else "rose" }} within
 {{ retention_channels_same }} of {{ retention_channels_n }} channels{% if retention_channel_examples %} ({% for e in retention_channel_examples %}{{ e.channel }} {{ e.a|fmt('.1f') }}% → {{ e.b|fmt('.1f') }}%{% if not loop.last %}, {% endif %}{% endfor %}){% endif %}.
 {% if retention_low_is_december %}The lower month is December: a seasonal effect is the likelier reading — holiday
 visitors come back less, whatever channel brought them. This data cannot separate one-off gift buyers from

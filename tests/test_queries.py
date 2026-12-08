@@ -167,3 +167,14 @@ def test_cross_session_queries_use_the_funnel_session_table():
     assert "WHERE ts_p IS NOT NULL" in queries.purchase_paths_sql(*W)
     assert "WHERE ts_c IS NOT NULL AND ts_p IS NULL" in queries.cart_recovery_sql(*W)
 
+
+
+def test_cohorts_are_new_users_only():
+    # Users whose first session in the window is a return visit were acquired before it;
+    # counted as new they inflated the earliest cohorts (a left-censoring boundary effect).
+    for sql in (queries.cohort_sql(*W), queries.pbi_users_sql(*W)):
+        assert "WHERE first.sn = 1" in sql
+    assert "WHERE fs.f.sn = 1" in queries.cohort_channel_sql(*W)
+    cov = queries.cohort_coverage_sql(*W)
+    assert "COUNTIF(sn = 1) FROM u) AS new_users" in cov and "COUNTIF(sn > 1) FROM u) AS known_users" in cov
+    assert "DATE_ADD(u.wk, INTERVAL 13 DAY) <= PARSE_DATE('%Y%m%d', '20240131')" in cov   # next week observed

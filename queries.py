@@ -769,17 +769,19 @@ def cohort_channel_sql(dataset: str, start: str, end: str) -> str:
     """Week-1 return by weekly cohort AND the channel of the user's first
     session in the window (the session's own medium, as in the channel
     funnel). Lets a change in Week-1 return be split into a change in channel
-    mix and a change within channels. Cohorts as in cohort_sql."""
+    mix and a change within channels. Cohorts as in cohort_sql: new users only
+    (ga_session_number 1 on their first session_start in the window)."""
     return f"""WITH ev AS (
   SELECT user_pseudo_id, event_name, event_timestamp,
     {param('ga_session_id')} AS session_id,
     {param('medium', 'string')} AS medium,
+    {param('ga_session_number')} AS sn,
     DATE_TRUNC(PARSE_DATE('%Y%m%d', event_date), WEEK(MONDAY)) AS wk
   FROM {events_from(dataset, start, end)}
 ),
 first_session AS (
   SELECT user_pseudo_id,
-    ARRAY_AGG(STRUCT(session_id, wk) ORDER BY event_timestamp, session_id LIMIT 1)[OFFSET(0)] AS f
+    ARRAY_AGG(STRUCT(session_id, wk, sn) ORDER BY event_timestamp, session_id, sn LIMIT 1)[OFFSET(0)] AS f
   FROM ev WHERE event_name = 'session_start'
   GROUP BY user_pseudo_id
 ),
@@ -788,6 +790,7 @@ first_medium AS (
     ARRAY_AGG(ev.medium IGNORE NULLS ORDER BY ev.event_timestamp, ev.medium LIMIT 1)[SAFE_OFFSET(0)] AS medium
   FROM first_session AS fs
   LEFT JOIN ev ON ev.user_pseudo_id = fs.user_pseudo_id AND ev.session_id = fs.f.session_id
+  WHERE fs.f.sn = 1
   GROUP BY 1, 2
 ),
 active AS (
@@ -804,15 +807,36 @@ ORDER BY 1, 2
 """
 
 
-def cohort_sql(dataset: str, start: str, end: str) -> str:
-    """Weekly cohorts (Monday-anchored) by first session_start in the window,
-    and the users active in each later calendar week."""
-    return f"""WITH fs AS (
+def _first_session_start_cte(dataset: str, start: str, end: str) -> str:
+    """first_ss: each user's first session_start in the window, with its date and
+    GA4 session number. ga_session_number counts from the user's first visit
+    ever, so 1 means the user is new in the window; above 1 means they were
+    already known before it (left-censored: their real cohort is earlier)."""
+    return f"""first_ss AS (
   SELECT user_pseudo_id,
-    DATE_TRUNC(PARSE_DATE('%Y%m%d', MIN(event_date)), WEEK(MONDAY)) AS cohort_week
-  FROM {events_from(dataset, start, end)}
-    AND event_name = 'session_start'
+    ARRAY_AGG(STRUCT(event_date AS d, sn) ORDER BY event_timestamp, sn LIMIT 1)[OFFSET(0)] AS first
+  FROM (
+    SELECT user_pseudo_id, event_date, event_timestamp, {param('ga_session_number')} AS sn
+    FROM {events_from(dataset, start, end)}
+      AND event_name = 'session_start'
+  )
   GROUP BY user_pseudo_id
+)"""
+
+
+def cohort_sql(dataset: str, start: str, end: str) -> str:
+    """Weekly acquisition cohorts (Monday-anchored): users whose first
+    session_start in the window is their first session ever (ga_session_number
+    1), by the week of that session, and the users active in each later
+    calendar week. Users already known before the window are left out: their
+    first session in it is a return visit, and counting them as new inflated
+    the earliest cohorts (cohort_coverage_sql counts them)."""
+    return f"""WITH {_first_session_start_cte(dataset, start, end)},
+fs AS (
+  SELECT user_pseudo_id,
+    DATE_TRUNC(PARSE_DATE('%Y%m%d', first.d), WEEK(MONDAY)) AS cohort_week
+  FROM first_ss
+  WHERE first.sn = 1
 ),
 act AS (
   SELECT DISTINCT user_pseudo_id,
@@ -827,6 +851,40 @@ FROM fs f JOIN act a USING (user_pseudo_id)
 WHERE a.activity_week >= f.cohort_week
 GROUP BY f.cohort_week, weeks_since_cohort
 ORDER BY f.cohort_week, weeks_since_cohort
+"""
+
+
+def cohort_coverage_sql(dataset: str, start: str, end: str) -> str:
+    """One row: users with a session_start in the window, split into new (the
+    cohorts) and already known before the window (left out), each with its
+    next-week return over users whose next week is inside the window."""
+    return f"""WITH {_first_session_start_cte(dataset, start, end)},
+u AS (
+  SELECT user_pseudo_id, first.sn AS sn,
+    DATE_TRUNC(PARSE_DATE('%Y%m%d', first.d), WEEK(MONDAY)) AS wk
+  FROM first_ss
+),
+act AS (
+  SELECT DISTINCT user_pseudo_id,
+    DATE_TRUNC(PARSE_DATE('%Y%m%d', event_date), WEEK(MONDAY)) AS wk
+  FROM {events_from(dataset, start, end)}
+    AND event_name = 'session_start'
+),
+obs AS (
+  SELECT u.sn, a.user_pseudo_id IS NOT NULL AS returned
+  FROM u
+  LEFT JOIN act a ON a.user_pseudo_id = u.user_pseudo_id AND a.wk = DATE_ADD(u.wk, INTERVAL 1 WEEK)
+  WHERE DATE_ADD(u.wk, INTERVAL 13 DAY) <= PARSE_DATE('%Y%m%d', '{end}')
+)
+SELECT
+  (SELECT COUNT(*) FROM u) AS users,
+  (SELECT COUNTIF(sn = 1) FROM u) AS new_users,
+  (SELECT COUNTIF(sn > 1) FROM u) AS known_users,
+  (SELECT COUNTIF(sn IS NULL) FROM u) AS unknown_users,
+  (SELECT COUNTIF(sn = 1) FROM obs) AS new_observed,
+  (SELECT COUNTIF(sn = 1 AND returned) FROM obs) AS new_returned,
+  (SELECT COUNTIF(sn > 1) FROM obs) AS known_observed,
+  (SELECT COUNTIF(sn > 1 AND returned) FROM obs) AS known_returned
 """
 
 
@@ -920,8 +978,8 @@ ORDER BY session_key, price_band
 
 
 def pbi_users_sql(dataset: str, start: str, end: str) -> str:
-    """dim_users: each user's Monday-anchored cohort week — cohort_sql's own
-    first-session step."""
+    """dim_users: each new user's Monday-anchored cohort week — cohort_sql's own
+    first-session step (users known before the window are not in it)."""
     return _upto(cohort_sql(dataset, start, end), "\nSELECT f.cohort_week,") + """
 SELECT user_pseudo_id, cohort_week FROM fs ORDER BY user_pseudo_id
 """
