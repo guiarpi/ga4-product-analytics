@@ -4143,7 +4143,7 @@ return Plotly;
     <span>Session-scoped · Sequential conversion</span>
     <span>26 Nov 2020 – 31 Jan 2021</span>
     <span>GA4 public e-commerce sample · BigQuery</span>
-    <span>Generated 2026-12-05</span>
+    <span>Generated 2026-12-08</span>
   </div>
 </div>
 
@@ -4179,8 +4179,8 @@ return Plotly;
     </div>
     <div class="kpi warn">
       <div class="kpi-label">Next-week return ⚠️</div>
-      <div class="kpi-value">3.7%</div>
-      <div class="kpi-sub">average of 8 weekly cohorts</div>
+      <div class="kpi-value">3.3%</div>
+      <div class="kpi-sub">average of 8 weekly cohorts · Dec 2–5%, Jan 3–4%</div>
     </div>
   </div>
 
@@ -4505,29 +4505,41 @@ return Plotly;
         <h4>What this shows</h4>
         <p>Each row is the users whose <em>first ever session</em> fell in that week; cells show the
         share with a session in each later calendar week. <strong>Next-week return</strong> is the share of a weekly cohort with any session in the next calendar week (Monday-anchored) — so a user&#39;s return window is 1 to 13 days, not exactly 7.</p>
-        <p>Average Week-1 return <strong>3.7%</strong>, Week 2
-        <strong>1.4%</strong>, 4.3pp below
+        <p>Average Week-1 return <strong>3.3%</strong>, Week 2
+        <strong>1.2%</strong>, 4.7pp below
         the 8% planning target (an assumption, not a benchmark).</p>
         
-<p> Week-1 return by cohort month (months with at least
+<p><strong>The average hides a trend.</strong>  Week-1 return by cohort month (months with at least
 2 weekly cohorts):
-<strong>Dec</strong> 2.5–6.4% · <strong>Jan</strong> 3.2–4.1%.</p>
-<p>From Dec to Jan the pooled rate falls from
-3.8% to 3.6%.
-<strong>No clear change:</strong> the difference (-0.1pp, 95% CI
--0.3 to +0.0pp) is within sampling noise, so there is no
-trend to explain.</p>
+<strong>Dec</strong> 2.3–5.0% · <strong>Jan</strong> 3.1–3.9%.</p>
+<p>From Dec to Jan the pooled rate rises from
+3.2% to 3.5%.
+<strong>It is not a change in traffic mix.</strong> At Dec's channel mix,
+Jan cohorts would have returned 3.6%:
+the shift in channel mix worked against the rise, so all of it
+happened within channels. Return rose within
+6 of 6 channels (organic 3.7% → 4.0%, (not set) 1.8% → 1.8%, referral 4.5% → 6.0%).
+The lower month is December: a seasonal effect is the likelier reading — holiday
+visitors come back less, whatever channel brought them. This data cannot separate one-off gift buyers from
+holiday timing.</p>
 
 
-        <details class="caveat"><summary>Two boundary effects in the cohorts</summary>
-        <p><strong>1 · The first cohort is a partial week.</strong> Cohorts are Monday-anchored, but the data window opens on 26 Nov 2020 — a Thursday. The 2020-11-23 bucket therefore captures only <strong>4 day(s)</strong> of first sessions: <strong>12,135 users</strong> against <strong>23,395</strong> in the first full cohort (2020-11-30). Its elevated Week-1 rate is small-sample variance from the window boundary, not a behavioural signal — so it is <strong>excluded from the averages above</strong> rather than explained.</p>
+        <details class="caveat"><summary>Boundary effects in the cohorts</summary>
+        <p><strong>1 · The first cohort is a partial week.</strong> Cohorts are Monday-anchored, but the data window opens on 26 Nov 2020 — a Thursday. The 2020-11-23 bucket therefore holds only <strong>4 day(s)</strong> of new users: <strong>10,453</strong> against <strong>21,176</strong> in the first full cohort (2020-11-30). A part-week is not comparable with full weeks, so it is <strong>excluded from the averages above</strong>.</p>
 
         <p><strong>2 · Recent cohorts are right-censored.</strong> A user who joined in the final week has
-        not had the chance to return, so those cells are <strong>blank, not 0%</strong>.</p></details>
+        not had the chance to return, so those cells are <strong>blank, not 0%</strong>.</p>
+        <p><strong>3 · Users already known before the window are left out.</strong>
+        8,713 users (4.2%) arrive in the window on a
+        return visit (GA4's session number is above 1), so their real first week is earlier and
+        unobserved. They return the next
+        week at 16.8% against 3.4% for new users;
+        counted as new, they piled into the first weeks and made those cohorts look far stickier than they
+        are.</p></details>
       </div>
       <div>
-        <h3 class="chart-title">3.7% of a weekly cohort returns the next week <span class="muted">· % of each cohort with a session in each later week</span></h3>
-        <div>                            <div id="chart-cohort" class="plotly-graph-div" style="height:550px; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("chart-cohort")) {                    Plotly.newPlot(                        "chart-cohort",                        [{"colorbar":{"len":0.6,"thickness":10},"colorscale":[[0.0,"rgb(247,251,255)"],[0.125,"rgb(222,235,247)"],[0.25,"rgb(198,219,239)"],[0.375,"rgb(158,202,225)"],[0.5,"rgb(107,174,214)"],[0.625,"rgb(66,146,198)"],[0.75,"rgb(33,113,181)"],[0.875,"rgb(8,81,156)"],[1.0,"rgb(8,48,107)"]],"hoverongaps":false,"hovertemplate":"Cohort \u003cb\u003e%{y}\u003c\u002fb\u003e users\u003cbr\u003eWeek %{x}: %{z:.1f}% returned\u003cextra\u003e\u003c\u002fextra\u003e","text":[["","","","","","","","",""],["6%","3%","1%","1%","1%","1%","1%","1%",""],["4%","1%","1%","1%","1%","0%","0%","",""],["3%","1%","1%","1%","1%","0%","","",""],["3%","1%","1%","1%","0%","","","",""],["2%","1%","1%","0%","","","","",""],["3%","1%","1%","","","","","",""],["4%","1%","","","","","","",""],["4%","","","","","","","",""],["","","","","","","","",""]],"textfont":{"size":10},"texttemplate":"%{text}","x":["1","2","3","4","5","6","7","8","9"],"xgap":1,"y":["23 Nov 20 \u00b7 12,135 \u00b7 partial","30 Nov 20 \u00b7 23,395","07 Dec 20 \u00b7 29,155","14 Dec 20 \u00b7 25,159","21 Dec 20 \u00b7 17,436","28 Dec 20 \u00b7 16,560","04 Jan 21 \u00b7 22,868","11 Jan 21 \u00b7 21,332","18 Jan 21 \u00b7 20,575","25 Jan 21 \u00b7 19,014"],"ygap":1,"z":[[null,null,null,null,null,null,null,null,null],[6.4,3.0,1.2,0.8,1.0,0.8,0.6,0.6,null],[3.7,1.1,0.8,1.2,0.7,0.5,0.5,null,null],[3.1,1.0,1.4,1.1,0.7,0.5,null,null,null],[2.6,1.2,1.1,0.6,0.5,null,null,null,null],[2.5,0.9,0.6,0.5,null,null,null,null,null],[3.2,1.3,0.9,null,null,null,null,null,null],[3.7,1.4,null,null,null,null,null,null,null],[4.1,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"zmax":6.4,"zmin":0,"type":"heatmap"},{"colorscale":[[0,"#e5e7eb"],[1,"#e5e7eb"]],"hoverongaps":false,"hovertemplate":"Partial first week \u2014 excluded from averages\u003cbr\u003eWeek %{x}: %{z:.1f}%\u003cextra\u003e\u003c\u002fextra\u003e","showscale":false,"text":[["8%","4%","2%","1%","1%","1%","1%","0%","0%"],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""]],"textfont":{"size":10},"texttemplate":"%{text}","x":["1","2","3","4","5","6","7","8","9"],"xgap":1,"y":["23 Nov 20 \u00b7 12,135 \u00b7 partial","30 Nov 20 \u00b7 23,395","07 Dec 20 \u00b7 29,155","14 Dec 20 \u00b7 25,159","21 Dec 20 \u00b7 17,436","28 Dec 20 \u00b7 16,560","04 Jan 21 \u00b7 22,868","11 Jan 21 \u00b7 21,332","18 Jan 21 \u00b7 20,575","25 Jan 21 \u00b7 19,014"],"ygap":1,"z":[[7.6,3.5,2.0,1.0,0.6,0.8,0.6,0.5,0.5],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"type":"heatmap"}],                        {"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermap":[{"type":"scattermap","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermapbox":[{"type":"scattermapbox","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05},"mapbox":{"style":"light"}}},"yaxis":{"title":{"text":"Cohort (week starting \u00b7 users)"},"autorange":"reversed","type":"category"},"xaxis":{"title":{"text":"Weeks since first session"},"type":"category","tickangle":0},"margin":{"t":44,"l":10,"r":10,"b":10},"height":550,"paper_bgcolor":"white","plot_bgcolor":"white","updatemenus":[{"bgcolor":"white","bordercolor":"#cbd5e1","buttons":[{"args":[{"z":[[[null,null,null,null,null,null,null,null,null],[6.4,3.0,1.2,0.8,1.0,0.8,0.6,0.6,null],[3.7,1.1,0.8,1.2,0.7,0.5,0.5,null,null],[3.1,1.0,1.4,1.1,0.7,0.5,null,null,null],[2.6,1.2,1.1,0.6,0.5,null,null,null,null],[2.5,0.9,0.6,0.5,null,null,null,null,null],[3.2,1.3,0.9,null,null,null,null,null,null],[3.7,1.4,null,null,null,null,null,null,null],[4.1,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],[[7.6,3.5,2.0,1.0,0.6,0.8,0.6,0.5,0.5],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]]],"text":[[["","","","","","","","",""],["6%","3%","1%","1%","1%","1%","1%","1%",""],["4%","1%","1%","1%","1%","0%","0%","",""],["3%","1%","1%","1%","1%","0%","","",""],["3%","1%","1%","1%","0%","","","",""],["2%","1%","1%","0%","","","","",""],["3%","1%","1%","","","","","",""],["4%","1%","","","","","","",""],["4%","","","","","","","",""],["","","","","","","","",""]],[["8%","4%","2%","1%","1%","1%","1%","0%","0%"],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""]]],"zmax":[6.4,null],"hovertemplate":["Cohort \u003cb\u003e%{y}\u003c\u002fb\u003e users\u003cbr\u003eWeek %{x}: %{z:.1f}% returned\u003cextra\u003e\u003c\u002fextra\u003e","Partial first week \u2014 excluded from averages\u003cbr\u003eWeek %{x}: %{z:.1f}%\u003cextra\u003e\u003c\u002fextra\u003e"]}],"label":"Show: % of cohort","method":"restyle"},{"args":[{"z":[[[null,null,null,null,null,null,null,null,null],[1506,703,292,197,228,190,150,143,null],[1081,332,228,340,214,160,150,null,null],[769,263,343,267,180,122,null,null,null],[461,211,187,109,86,null,null,null,null],[410,154,105,79,null,null,null,null,null],[725,293,195,null,null,null,null,null,null],[781,302,null,null,null,null,null,null,null],[850,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],[[926,422,248,126,77,93,70,58,55],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]]],"text":[[["","","","","","","","",""],["1,506","703","292","197","228","190","150","143",""],["1,081","332","228","340","214","160","150","",""],["769","263","343","267","180","122","","",""],["461","211","187","109","86","","","",""],["410","154","105","79","","","","",""],["725","293","195","","","","","",""],["781","302","","","","","","",""],["850","","","","","","","",""],["","","","","","","","",""]],[["926","422","248","126","77","93","70","58","55"],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""]]],"zmax":[1506,null],"hovertemplate":["Cohort \u003cb\u003e%{y}\u003c\u002fb\u003e users\u003cbr\u003eWeek %{x}: %{z:,.0f} returned\u003cextra\u003e\u003c\u002fextra\u003e","Partial first week \u2014 excluded from averages\u003cbr\u003eWeek %{x}: %{z:,.0f} users\u003cextra\u003e\u003c\u002fextra\u003e"]}],"label":"Show: returning users","method":"restyle"}],"direction":"down","font":{"size":11},"pad":{"b":6},"x":0,"xanchor":"left","y":1.0,"yanchor":"bottom"}]},                        {"responsive": true}                    )                };            </script>        </div>
+        <h3 class="chart-title">Week-1 return rose from 2–5% in Dec cohorts to 3–4% in Jan <span class="muted">· % of each cohort with a session in each later week</span></h3>
+        <div>                            <div id="chart-cohort" class="plotly-graph-div" style="height:550px; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("chart-cohort")) {                    Plotly.newPlot(                        "chart-cohort",                        [{"colorbar":{"len":0.6,"thickness":10},"colorscale":[[0.0,"rgb(247,251,255)"],[0.125,"rgb(222,235,247)"],[0.25,"rgb(198,219,239)"],[0.375,"rgb(158,202,225)"],[0.5,"rgb(107,174,214)"],[0.625,"rgb(66,146,198)"],[0.75,"rgb(33,113,181)"],[0.875,"rgb(8,81,156)"],[1.0,"rgb(8,48,107)"]],"hoverongaps":false,"hovertemplate":"Cohort \u003cb\u003e%{y}\u003c\u002fb\u003e users\u003cbr\u003eWeek %{x}: %{z:.1f}% returned\u003cextra\u003e\u003c\u002fextra\u003e","text":[["","","","","","","","",""],["5%","2%","1%","1%","1%","0%","0%","0%",""],["3%","1%","1%","1%","0%","0%","0%","",""],["3%","1%","1%","1%","0%","0%","","",""],["2%","1%","1%","0%","0%","","","",""],["2%","1%","1%","0%","","","","",""],["3%","1%","1%","","","","","",""],["4%","1%","","","","","","",""],["4%","","","","","","","",""],["","","","","","","","",""]],"textfont":{"size":10},"texttemplate":"%{text}","x":["1","2","3","4","5","6","7","8","9"],"xgap":1,"y":["23 Nov 20 \u00b7 10,453 \u00b7 partial","30 Nov 20 \u00b7 21,176","07 Dec 20 \u00b7 27,528","14 Dec 20 \u00b7 24,195","21 Dec 20 \u00b7 16,997","28 Dec 20 \u00b7 16,292","04 Jan 21 \u00b7 22,442","11 Jan 21 \u00b7 20,985","18 Jan 21 \u00b7 20,200","25 Jan 21 \u00b7 18,648"],"ygap":1,"z":[[null,null,null,null,null,null,null,null,null],[5.0,2.1,0.8,0.6,0.6,0.4,0.3,0.3,null],[3.1,0.8,0.6,0.9,0.5,0.3,0.3,null,null],[2.8,0.9,1.1,0.9,0.5,0.4,null,null,null],[2.4,1.1,0.9,0.5,0.4,null,null,null,null],[2.3,0.8,0.6,0.4,null,null,null,null,null],[3.1,1.2,0.8,null,null,null,null,null,null],[3.5,1.3,null,null,null,null,null,null,null],[3.9,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"zmax":5.0,"zmin":0,"type":"heatmap"},{"colorscale":[[0,"#e5e7eb"],[1,"#e5e7eb"]],"hoverongaps":false,"hovertemplate":"Partial first week \u2014 excluded from averages\u003cbr\u003eWeek %{x}: %{z:.1f}%\u003cextra\u003e\u003c\u002fextra\u003e","showscale":false,"text":[["5%","2%","1%","1%","0%","0%","0%","0%","0%"],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""]],"textfont":{"size":10},"texttemplate":"%{text}","x":["1","2","3","4","5","6","7","8","9"],"xgap":1,"y":["23 Nov 20 \u00b7 10,453 \u00b7 partial","30 Nov 20 \u00b7 21,176","07 Dec 20 \u00b7 27,528","14 Dec 20 \u00b7 24,195","21 Dec 20 \u00b7 16,997","28 Dec 20 \u00b7 16,292","04 Jan 21 \u00b7 22,442","11 Jan 21 \u00b7 20,985","18 Jan 21 \u00b7 20,200","25 Jan 21 \u00b7 18,648"],"ygap":1,"z":[[5.2,1.9,1.1,0.6,0.4,0.3,0.3,0.2,0.2],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"type":"heatmap"}],                        {"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermap":[{"type":"scattermap","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermapbox":[{"type":"scattermapbox","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05},"mapbox":{"style":"light"}}},"yaxis":{"title":{"text":"Cohort (week starting \u00b7 users)"},"autorange":"reversed","type":"category"},"xaxis":{"title":{"text":"Weeks since first session"},"type":"category","tickangle":0},"margin":{"t":44,"l":10,"r":10,"b":10},"height":550,"paper_bgcolor":"white","plot_bgcolor":"white","updatemenus":[{"bgcolor":"white","bordercolor":"#cbd5e1","buttons":[{"args":[{"z":[[[null,null,null,null,null,null,null,null,null],[5.0,2.1,0.8,0.6,0.6,0.4,0.3,0.3,null],[3.1,0.8,0.6,0.9,0.5,0.3,0.3,null,null],[2.8,0.9,1.1,0.9,0.5,0.4,null,null,null],[2.4,1.1,0.9,0.5,0.4,null,null,null,null],[2.3,0.8,0.6,0.4,null,null,null,null,null],[3.1,1.2,0.8,null,null,null,null,null,null],[3.5,1.3,null,null,null,null,null,null,null],[3.9,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],[[5.2,1.9,1.1,0.6,0.4,0.3,0.3,0.2,0.2],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]]],"text":[[["","","","","","","","",""],["5%","2%","1%","1%","1%","0%","0%","0%",""],["3%","1%","1%","1%","0%","0%","0%","",""],["3%","1%","1%","1%","0%","0%","","",""],["2%","1%","1%","0%","0%","","","",""],["2%","1%","1%","0%","","","","",""],["3%","1%","1%","","","","","",""],["4%","1%","","","","","","",""],["4%","","","","","","","",""],["","","","","","","","",""]],[["5%","2%","1%","1%","0%","0%","0%","0%","0%"],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""]]],"zmax":[5.0,null],"hovertemplate":["Cohort \u003cb\u003e%{y}\u003c\u002fb\u003e users\u003cbr\u003eWeek %{x}: %{z:.1f}% returned\u003cextra\u003e\u003c\u002fextra\u003e","Partial first week \u2014 excluded from averages\u003cbr\u003eWeek %{x}: %{z:.1f}%\u003cextra\u003e\u003c\u002fextra\u003e"]}],"label":"Show: % of cohort","method":"restyle"},{"args":[{"z":[[[null,null,null,null,null,null,null,null,null],[1053,443,169,117,125,87,69,64,null],[843,230,167,257,138,92,89,null,null],[667,211,272,207,132,94,null,null,null],[409,183,160,89,63,null,null,null,null],[380,137,92,71,null,null,null,null,null],[691,274,180,null,null,null,null,null,null],[734,278,null,null,null,null,null,null,null],[789,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],[[541,195,115,63,40,34,31,25,20],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]]],"text":[[["","","","","","","","",""],["1,053","443","169","117","125","87","69","64",""],["843","230","167","257","138","92","89","",""],["667","211","272","207","132","94","","",""],["409","183","160","89","63","","","",""],["380","137","92","71","","","","",""],["691","274","180","","","","","",""],["734","278","","","","","","",""],["789","","","","","","","",""],["","","","","","","","",""]],[["541","195","115","63","40","34","31","25","20"],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""],["","","","","","","","",""]]],"zmax":[1053,null],"hovertemplate":["Cohort \u003cb\u003e%{y}\u003c\u002fb\u003e users\u003cbr\u003eWeek %{x}: %{z:,.0f} returned\u003cextra\u003e\u003c\u002fextra\u003e","Partial first week \u2014 excluded from averages\u003cbr\u003eWeek %{x}: %{z:,.0f} users\u003cextra\u003e\u003c\u002fextra\u003e"]}],"label":"Show: returning users","method":"restyle"}],"direction":"down","font":{"size":11},"pad":{"b":6},"x":0,"xanchor":"left","y":1.0,"yanchor":"bottom"}]},                        {"responsive": true}                    )                };            </script>        </div>
       </div>
     </div>
   </div>
@@ -4657,7 +4669,7 @@ trend to explain.</p>
       <div class="rec-section">
         <div class="rec-section-label">Problem</div>
         <p><strong>65% of carting sessions</strong> (9,292 of
-        14,268) never begin checkout, and Week-1 return is <strong>3.7%</strong>.
+        14,268) never begin checkout, and Week-1 return is <strong>3.3%</strong>.
         Returning sessions buy at 4.5× the rate of new ones.</p>
       </div>
       <div class="rec-section">
@@ -4674,14 +4686,14 @@ trend to explain.</p>
         <p>Cart recovery: if 10% of abandoned carts reach checkout (an assumption) and
         complete at today's 53%, ~491 orders,
         <strong>~$34,633</strong>.
-        Re-engagement: Week-1 return at 8% brings back ~7,535 users;
+        Re-engagement: Week-1 return at 8% brings back ~8,019 users;
         one session each, valued between a new and a returning session,
-        <strong>$2,508–$13,173</strong>.</p>
+        <strong>$2,669–$14,019</strong>.</p>
       </div>
       <div class="rec-section">
         <div class="rec-section-label">Metric · target</div>
         <p>Cart → checkout 34.9% → 41.4% · Week-1 return
-        3.7% → 8% (both planning assumptions)</p>
+        3.3% → 8% (both planning assumptions)</p>
       </div>
       <div class="rec-section">
         <div class="rec-section-label">Confidence</div>
@@ -4861,8 +4873,9 @@ trend to explain.</p>
       least 50% of its usual level. <em>Page</em>: the same with behaviour collapsing, or
       inside visitors also seeing products at under half the site rate. <em>Entry traffic</em>: the page works for inside
       visitors (10pp or more above landing ones). Thresholds are analyst-set.</p>
-      <p><strong>Retention.</strong> Monday-anchored weekly cohorts by first session in the window;
-      right-censored cells are blank, and a partial first week is excluded from the averages. The retention
+      <p><strong>Retention.</strong> Monday-anchored weekly cohorts of new users (GA4 session number 1 on
+      their first session in the window); users already known before it are left out. Right-censored cells
+      are blank, and a partial first week is excluded from the averages. The retention
       trend splits a change in Week-1 return into channel mix and within-channel change, using the channel of
       each user's first session.</p>
     </div>
@@ -4907,7 +4920,7 @@ trend to explain.</p>
           <tr><td>add_to_cart</td><td>Feature first use — attempting the core action</td><td>Activation attempt rate</td><td class="rate">26.2% of sessions that saw products</td></tr>
           <tr><td>begin_checkout</td><td>Core workflow started — e.g. creating a first record</td><td>Workflow start rate</td><td class="rate">34.9% step-over-step</td></tr>
           <tr><td>purchase</td><td>Activation — completing the key value moment</td><td>Activation rate</td><td class="rate">0.98% of all sessions</td></tr>
-          <tr><td>Week-1 return</td><td>Closest to D7 retention — but calendar-week return (1–13 days), not exactly 7</td><td>Early retention</td><td class="rate">3.7% avg across cohorts</td></tr>
+          <tr><td>Week-1 return</td><td>Closest to D7 retention — but calendar-week return (1–13 days), not exactly 7</td><td>Early retention</td><td class="rate">3.3% avg across cohorts</td></tr>
         </tbody>
       </table>
     </div>
@@ -4927,7 +4940,7 @@ trend to explain.</p>
       the analysis has moved on since it was written.</p>
       <p class="arch">GA4 BigQuery export → SQL (<code>queries.py</code>) → pandas metrics → Plotly charts + Jinja2 templates → <code>dashboard.html</code><br>
       pandas metrics → notebook §9 → LLM → reviewed brief → appendix below</p>
-      <p class="table-note">Python 3.13.18 · Plotly 6.7.0 · generated 2026-12-05</p>
+      <p class="table-note">Python 3.13.13 · Plotly 6.7.0 · generated 2026-12-08</p>
     </div>
   </details>
 
@@ -4939,117 +4952,102 @@ trend to explain.</p>
     <div class="appendix-body">
       
       <div class="brief-body"><h3>Executive Summary</h3>
-<p>The primary conversion leak is in product discovery, where 79.7% of sessions (213,045 of 267,358) drop off before viewing a product list. Acquisition channel performance shows a 9.6 percentage point spread in product view rates, leaning toward a site layout issue rather than traffic quality, while post-intent cart abandonment (65.1%) represents the largest secondary loss. Note that this dataset is an obfuscated public sample requiring validation on production data (for B2B SaaS applications, <code>session_start</code> maps to login, <code>view_item</code> to feature discovery, and <code>purchase</code> to core activation).</p>
+<p>The primary funnel drop-off occurs during product discovery: only 20.3% of sessions saw products (54,313 of 267,358 sessions), creating a 79.7% discovery loss (in B2B SaaS terms, moving from session login to feature discovery). Because the channel spread for product discovery is 9.6pp, this is diagnosed as borderline leaning toward an on-site issue rather than bad traffic quality. Post-intent drop-off is also high, with 65.1% of carting sessions abandoning before checkout.</p>
+<p>Note: This analysis is based on an obfuscated public dataset sample; findings and revenue estimates represent planning assumptions that require validation on production data.</p>
 <h3>Key Findings</h3>
 <ol>
-<li><strong>Product discovery is the largest funnel drop-off</strong>
+<li><strong>Primary Leak occurs at Product Discovery:</strong> Only 20.3% of sessions (54,313 of 267,358) reached the "saw products" step, representing a 79.7% drop-off from session start (B2B SaaS: session_start → login, view_item → feature discovery). Acquisition channel spread in list views is 9.6pp, which keeps the verdict borderline leaning toward an on-site navigation leak rather than traffic quality.
 <ul>
-<li>Only 20.3% of total sessions (54,313 of 267,358) reach product listings, resulting in a 79.7% initial loss. Across acquisition mediums, product view rates span 9.6 percentage points (organic at 25.5%, referral at 29.8%, direct <code>(none)</code> at 22.1%, and cpc at 20.2%).
-</li>
-<li><strong>So what:</strong> Prioritize getting logged-in/landing users to discover product listings over overhauling acquisition channels, as cross-market view rates are relatively uniform (a 2.8 percentage point spread across 16 countries).
+<li><strong>So what:</strong> Product managers should focus optimization on home/landing page navigation pathways rather than assuming acquisition channels are bringing in bad traffic.
 </li>
 </ul>
 </li>
-<li><strong>Cart abandonment drives major post-intent losses</strong>
+<li><strong>Listing Pages Underperform the Site Average:</strong> Out of 12 ranked product-type listing pages, 6 sit below the 29.7% site product-type average with 95% confidence. Three listing pages—Bags (17.8% saw-to-cart), Women's (20.2%), and Men's / Unisex (26.4%)—account for 1,054 carts at stake out of 1,678 across all flagged listing pages.
 <ul>
-<li>65.1% of carting sessions (9,292 of 14,268) do not enter checkout. For sessions reaching checkout, 52.9% (2,630 of 4,976) complete a purchase.
-</li>
-<li><strong>So what:</strong> Intent is high once items are carted, making cart recovery the highest-leverage area to address post-discovery drop-off.
+<li><strong>So what:</strong> Merchandising and listing presentations on these three specific category pages need immediate auditing to recapture cart intent.
 </li>
 </ul>
 </li>
-<li><strong>Three category listing pages account for most underperforming carts at stake</strong>
+<li><strong>High Post-Intent Cart Abandonment:</strong> 65.1% of carting sessions (9,292 of 14,268 sessions) end without beginning checkout.
 <ul>
-<li>6 of 12 ranked product-type listing pages convert below the 29.7% site product-type average with 95% confidence. The top 3—Bags (17.8%), Women's (20.2%), and Men's / Unisex (26.4%)—account for 1,054 of the 1,678 total carts at stake across flagged listing pages.
-</li>
-<li><strong>So what:</strong> Target list display optimizations specifically at Bags, Women's, and Men's / Unisex listing pages rather than neutral pages like Kids (28.2%).
+<li><strong>So what:</strong> Automated cart recovery flows targeted at identifiable users represent a significant quick-win recovery opportunity.
 </li>
 </ul>
 </li>
-<li><strong>Entry-traffic landing pages underperform for initial session product discovery</strong>
+<li><strong>Landing Page Gaps Driven by Tagging and Entry Traffic:</strong> Four landing pages handle 70,226 landings with low product discovery. Three entry-traffic pages (/Google+Redesign/Apparel, /store.html, and /Google+Redesign/Lifestyle/Drinkware) lose landing visitors immediately despite converting at 26.1% to 37.8% when visitors reach them internally. A fourth page (/Google+Redesign/Apparel/Google+Dino+Game+Tee) suffered a silent tracking gap where <code>view_item</code> events were unrecorded from 30 Nov 2020 to 17 Jan 2021.
 <ul>
-<li>4 top landing pages (70,226 total landings) yield saw-product rates far below the site's 20.3% rate. 3 pages representing 52,517 landings (/Google+Redesign/Apparel at 7.4%, /store.html at 8.8%, and /Google+Redesign/Lifestyle/Drinkware at 10.0%) suffer from high untagged landing traffic (62.6% to 72.9%) but perform when reached internally (26.1% to 37.8% saw products). 1 page (/Google+Redesign/Apparel/Google+Dino+Game+Tee, 17,709 landings) reflects a tracking gap where <code>view_item</code> events were unrecorded from 30 Nov 2020 to 17 Jan 2021.
-</li>
-<li><strong>So what:</strong> Fix incoming link tags and search targeting for entry traffic rather than redesigning functional page templates, and set automated alerts to resolve the Dino Tee tracking gap.
-</li>
-</ul>
-</li>
-<li><strong>Retention rate remains low with no active trend</strong>
-<ul>
-<li>Average Week-1 return rate is 3.7% against an 8.0% target (a planning assumption input). Comparing Dec to Jan cohorts shows Week-1 returns shifted from 3.8% to 3.6% (change of -0.1 percentage points, 95% CI [-0.3, 0.0]), showing no statistically real change. Returning sessions convert to purchase at 2.3% versus 0.5% for new sessions (a 4.5x ratio).
-</li>
-<li><strong>So what:</strong> Re-engaging past sessions yields higher conversion rates, but self-selection means bringing users back will not automatically increase conversion by 4.5x.
+<li><strong>So what:</strong> Address untagged off-site links and search destinations sending low-intent traffic to entry pages, and establish monitoring alerts for missing tracking events rather than redesigning the pages.
 </li>
 </ul>
 </li>
 </ol>
 <h3>Hypotheses</h3>
 <ol>
-<li><strong>[MEDIUM confidence — The primary discovery leak is a site navigation problem rather than acquisition traffic quality]</strong>
+<li><strong>[MEDIUM confidence — The primary discovery leak is driven by on-site navigation structures rather than channel traffic quality]</strong>
 <ul>
-<li><strong>Evidence:</strong> The channel view rate spread is 9.6 percentage points (below the analyst-set 10.0 percentage point traffic-quality threshold), and geographic view rates across 16 countries show a narrow 2.8 percentage point spread (18.5% in Germany to 21.3% in Italy).
+<li><strong>Evidence:</strong> Channel spread in saw-a-product rates is 9.6pp (under the 10.0pp analyst threshold for traffic quality problems), and saw-a-product rates across 16 country markets are uniform within a 2.8pp spread (18.5% to 21.3%).
 </li>
-<li><strong>Confounder:</strong> 33.0% of the discovery loss sits in <code>(not set)</code> short sessions (27.9% of all sessions), whose user intent cannot be determined due to missing tags.
+<li><strong>Confounder:</strong> 33.0% of the discovery loss (27.9% of total sessions) sits in short <code>(not set)</code> sessions missing medium tags, whose visitor intent cannot be measured.
 </li>
 </ul>
 </li>
-<li><strong>[LOW confidence — Underperformance on Bags, Women's, and Men's / Unisex listing pages stems from item display composition rather than product pricing]</strong>
+<li><strong>[MEDIUM confidence — Sub-optimal listing presentation or item selection suppresses saw-to-cart conversion on flagged listing pages]</strong>
 <ul>
-<li><strong>Evidence:</strong> Bags (17.8%), Women's (20.2%), and Men's / Unisex (26.4%) convert significantly below the 29.7% site product-type average, holding 1,054 carts at stake.
+<li><strong>Evidence:</strong> Bags (17.8%), Women's (20.2%), and Men's / Unisex (26.4%) show saw-to-cart conversion lower than the 29.7% product-type average with 95% confidence, putting 1,054 carts at stake across these three listing pages.
 </li>
-<li><strong>Confounder:</strong> Price and list composition. The rank correlation between median listed price and listing cart rate is -0.39 (p = 0.205), and seen-to-carted rates drop to 8.7% for $30–50 items compared to 16.3% for $10–20 items. Furthermore, categories appearing in broad mixed lists are seen by less focused sessions.
+<li><strong>Confounder:</strong> Item price (higher price bands show lower carting rates, e.g., $30–50 at 8.7% vs $10–20 at 16.3%, with a price rank correlation of -0.39) and listing composition (whether products appear in broad, mixed lists seen by less targeted sessions).
 </li>
 </ul>
 </li>
-<li><strong>[LOW confidence — Low saw-product rates on entry-traffic landing pages are driven by misaligned external campaign links]</strong>
+<li><strong>[LOW confidence — Automated re-engagement will elevate returning user conversion toward current returning-session rates]</strong>
 <ul>
-<li><strong>Evidence:</strong> Entry-traffic landing pages convert well when reached from inside the site (26.1% to 37.8% saw products), but carry 62.6% to 72.9% untagged direct landing traffic.
+<li><strong>Evidence:</strong> Returning sessions convert to purchase at 4.5x the rate of new sessions (2.3% vs 0.5%, p &lt; 0.001).
 </li>
-<li><strong>Confounder:</strong> Who lands there. Landings on entry-traffic pages consist mostly of short, untagged sessions; if these represent automated or accidental visits, the reachable opportunity is smaller than sized.
+<li><strong>Confounder:</strong> Self-selection bias—users who return unprompted already possess higher inherent motivation and intent.
 </li>
 </ul>
 </li>
 </ol>
 <h3>Recommended Actions</h3>
 <ol>
-<li><strong>Realign inbound links for entry-traffic landing pages and fix tracking gaps</strong>
+<li><strong>Fix Acquisition Traffic Intent and Audit Tracking Gaps</strong>
 <ul>
-<li><strong>What:</strong> Audit untagged traffic sources pointing to /Google+Redesign/Apparel, /store.html, and /Google+Redesign/Lifestyle/Drinkware (52,517 landings) to fix missing UTM tags and realign search links to relevant pages. Resolve the <code>view_item</code> event tracking gap on /Google+Redesign/Apparel/Google+Dino+Game+Tee.
+<li><strong>What:</strong> Identify untagged inbound links and search results driving traffic to entry-traffic landing pages (/Google+Redesign/Apparel, /store.html, /Google+Redesign/Lifestyle/Drinkware) and redirect that traffic to higher-intent destinations. Set automated monitoring alerts on tracking gaps such as the one identified on /Google+Dino+Game+Tee.
 </li>
-<li><strong>Why:</strong> Entry-traffic pages convert effectively when visitors arrive internally; correcting entry traffic routing captures missing product views without changing page designs.
+<li><strong>Why:</strong> 3 entry-traffic pages account for 52,517 landings where internal visitors see products at 26.1%–37.8% but landing traffic leaves immediately. 1 page has a tracking gap masking 17,709 landings.
 </li>
-<li><strong>Metric:</strong> 315 orders and $11.1k–$22.2k in revenue (assuming added product-viewing sessions convert at 50–100% of the current saw-to-purchase rate, a planning assumption input).
+<li><strong>Metric:</strong> Sized at 315 additional orders and $11.1k–$22.2k in revenue (planning assumption: added product-viewing sessions convert at 50–100% of today's saw-to-purchase rate).
 </li>
 </ul>
 </li>
-<li><strong>Deploy cart recovery triggers and re-engagement campaigns</strong>
+<li><strong>Deploy Automated Cart Recovery and User Re-engagement</strong>
 <ul>
-<li><strong>What:</strong> Set up automated abandon cart recovery emails/notifications for logged-in users who drop off before checkout, and run retargeting to boost return sessions.
+<li><strong>What:</strong> Implement cart abandonment recovery campaigns for identifiable users and trigger re-engagement sequences to lift return visit rates.
 </li>
-<li><strong>Why:</strong> 65.1% of carting sessions drop off before checkout. Without a campaign, only 7.6% of abandoned carts result in a purchase within 7 days.
+<li><strong>Why:</strong> 65.1% of carting sessions (9,292 sessions) abandon before checkout. Week-1 return averages 3.3% against an 8.0% planning target.
 </li>
-<li><strong>Metric:</strong> 491 cart recovery orders ($34.6k revenue) based on a 10% checkout reach target (planning assumption input), plus $2.5k–$13.2k in re-engagement revenue based on reaching the 8.0% Week-1 return target (planning assumption input).
+<li><strong>Metric:</strong> Sized at 491 cart recovery orders generating $34.6k in revenue, plus $2.7k–$14.0k in revenue from user re-engagement (planning assumptions: 10.0% of abandoned carts reach checkout, and Week-1 return reaches the 8.0% planning target). Note that unassisted baseline recovery within 7 days is 7.6% (8.3% within 14 days).
 </li>
 </ul>
 </li>
-<li><strong>Audit listing layouts for Bags, Women's, and Men's / Unisex pages</strong>
+<li><strong>Audit Listing Pages for Low-Converting Categories</strong>
 <ul>
-<li><strong>What:</strong> Review product listing layouts, sorting defaults, and item card visibility on the Bags, Women's, and Men's / Unisex listing pages.
+<li><strong>What:</strong> Review product placement, sorting, and listing presentation for three underperforming category listing pages: Bags, Women's, and Men's / Unisex.
 </li>
-<li><strong>Why:</strong> These 3 listing pages account for 1,054 carts at stake out of 1,678 total across all 6 underperforming listing pages relative to the 29.7% site average.
+<li><strong>Why:</strong> These three listing pages account for 1,054 carts at stake out of 1,678 across all flagged pages, converting significantly below the 29.7% product-type average.
 </li>
-<li><strong>Metric:</strong> 194 orders and $6.8k–$13.7k in revenue (assuming added carts convert at current cart rates at the upper end, a planning assumption input).
+<li><strong>Metric:</strong> Sized at 194 orders and $6.8k–$13.7k in revenue (planning assumption: added carts behave like today's carts at the upper end).
 </li>
 </ul>
 </li>
 </ol>
 <h3>What to Measure Next</h3>
 <ol>
-<li><strong>Inbound referral link audit:</strong> Analyze exact source/medium parameters and search landing URLs for untagged landing sessions on /Google+Redesign/Apparel, /store.html, and /Google+Redesign/Lifestyle/Drinkware to identify misaligned campaign links.
+<li><strong>Inbound Link and Search Query Audit:</strong> Analyze external traffic sources, campaign tags, and landing page URLs for entry-traffic pages to separate untagged external links from internal discovery path failures.
 </li>
-<li><strong>Price-controlled listing analysis:</strong> Compare saw-to-carted rates within Bags, Women's, and Men's / Unisex categories controlled by price band ($10–20 vs $30–50) to separate layout underperformance from price resistance.
+<li><strong>Listing Price vs. Placement Analysis:</strong> Compare carting rates on Bags, Women's, and Men's / Unisex across narrow price bands ($10–20 vs $30–50) and list contexts (dedicated category lists vs broad featured lists) to isolate pricing effects from layout issues.
 </li>
-<li><strong>Production sample validation:</strong> Re-run discovery, listing view-to-cart, and acquisition channel spread metrics on production data to validate these findings outside the obfuscated public sample.
+<li><strong>Incremental Cart Recovery Experiment:</strong> Run a controlled A/B holdout test on cart recovery messaging to measure incremental conversion lift over the 7.6% baseline 7-day unassisted recovery rate.
 </li>
 </ol></div>
     </div>
