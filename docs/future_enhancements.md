@@ -3,10 +3,10 @@
 Roadmap for extending this project. Items are grounded in the specific gaps and
 unanswered questions from the current analysis — not generic best practice.
 
-**Current state (2026-12-09):** E1–E6 and E8–E13 are done; E14–E19 are planned, and E7 (Power BI) is on standby. The analysis answers, in order: where the
+**Current state (2026-12-09):** E1–E6 and E8–E14 are done; E15–E19 are planned, and E7 (Power BI) is on standby. The analysis answers, in order: where the
 funnel leaks (including landing pages), whether it is the traffic, the device or the
 catalogue (listing pages and price bands), whether visitors come back (with the trend and
-new vs returning), and what to do — three recommendations sized in revenue, each with a test design — plus a
+new vs returning), and what to do — three recommendations sized in revenue, each with a test design — and tracking checks that run on every build — plus a
 data-quality section and an AI-written brief checked against the computed results. All
 against the GA4 public e-commerce sample, 26 Nov 2020 – 31 Jan 2021 (the sample starts on
 1 Nov, but `add_to_cart` is missing on most days before 26 Nov).
@@ -35,7 +35,7 @@ medians; a lock file of the versions behind the committed outputs.
 | E7 | Power BI dashboard build | planned — step 1 done | 10–11 | Medium | Medium | E4, Windows |
 | E8 | Scheduled dashboard regeneration in CI | ✅ Done (first run 5 Dec 2026) | 3–5 | Low | Medium | E4, E5 |
 | E13 | Experiment design for the three recommendations | ✅ done | 3–4 | High | Low | — |
-| E14 | Tracking monitor in the weekly build | planned | 3–5 | Medium | Low | E8 |
+| E14 | Tracking monitor in the weekly build | ✅ done | 3–5 | Medium | Low | E8 |
 | E15 | Listing pages compared within price bands | planned | 2–3 | Medium | Low | — |
 | E16 | Where the untagged landings come from | planned | 2–3 | Medium | Low | — |
 | E17 | A user-level funnel alongside the session funnel | planned | 3–4 | Medium | Low | — |
@@ -61,11 +61,11 @@ Keyless weekly rebuild, enabled after a passing first run on 5 Dec 2026.
 **Done — from findings to tests (E13)**
 Each recommendation now says how its test is split, how many units it needs and how many weeks.
 
-**Next — a tracking monitor (E14)**
-E14 turns the two tracking gaps found by hand into a check that runs every week. It needs little
-BigQuery quota.
+**Done — a tracking monitor (E14)**
+The two tracking gaps found by hand are now a check on every build, including the weekly one:
+it catches both and flags nothing else.
 
-**Later — open questions in the findings (E15–E19)**
+**Next — open questions in the findings (E15–E19)**
 Each takes one question the current analysis leaves open: whether price or presentation explains
 the weak listing pages (E15), what sends the untagged landing traffic (E16), how much the session
 view understates multi-visit journeys (E17), and whether search and promotions help visitors reach
@@ -544,6 +544,25 @@ routine.
   with the flag on it.
 - Cost: one extra page-week query, well under 1 GB; dry-run first.
 
+**Done (Dec 2026).** `queries.page_tracking_sql` (every page viewed in ≥ 1% of sessions, by week:
+sessions, `view_item`, scroll; ~1.1 GB) and `page_view` added to `daily_cart_events_sql`;
+`metrics.event_tracking_gaps` (each funnel event per day against the step before, flagged under 10%
+of what that step predicts, with at least 20 expected; working ratio = 75th-percentile day) and
+`metrics.page_tracking_gaps` (E9's silent-run rule, now `metrics.silent_run`, shared with the
+landing-page diagnosis; scrolling decides "tag silent" or "page stopped showing products"; pages
+whose usual product-view rate is under 5% are skipped). `ci_utils.tracking_report` writes the CI
+annotations — a notice for a flag the analysis already handles (a page E9 diagnosed as tracking), a
+warning for anything new — and a job summary; the build never fails on them. Notebook 2.4,
+dashboard Data quality (section 5 of the appendix, one line in the callout).
+Result on the public sample: run from 1 Nov, the event check flags 21 days, all `add_to_cart`, all
+before the window (the cart check's stricter rule counts 20), and none inside it; of 36 pages with
+≥ 1% of sessions, 27 are monitored (9 never show products) and only the Dino Game Tee page is
+flagged — tag silent from 30 Nov 2020 to 17 Jan 2021, `view_item` on 0.7% of visits against 61.7% in
+other weeks while scrolling held (6.2% vs 8.3%). Both known gaps caught; no other flag. Limit: the
+baseline is the 75th-percentile week (or day), so a gap is caught while it covers up to three
+quarters of the period checked (the Dino Game Tee gap covers 7 of 10 weeks); a tag silent for longer
+than that has no normal period to compare with.
+
 ---
 
 ### E15 · Listing pages compared within price bands
@@ -641,4 +660,4 @@ recorded here so it is deliberate rather than an oversight.
 
 ---
 
-*Last updated: 2026-12-09 · Project status: active — E1–E6 and E8–E13 done; E14 next; E15–E19 planned; E7 on standby*
+*Last updated: 2026-12-09 · Project status: active — E1–E6 and E8–E14 done; E15–E19 planned; E7 on standby*

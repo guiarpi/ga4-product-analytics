@@ -44,8 +44,8 @@ export GA4_PROJECT_ID="your-gcp-project"   # or: gcloud config set project …
 
 ### Cost control
 
-A full run executes 23 BigQuery jobs (21 queries, plus the funnel again for each of the
-two comparison months) and scans about 17 GB on the public sample —
+A full run executes 24 BigQuery jobs (22 queries, plus the funnel again for each of the
+two comparison months) and scans about 18 GB on the public sample —
 well inside BigQuery's 1 TB monthly free tier.
 
 - Every query is partition-pruned (`_TABLE_SUFFIX BETWEEN`) — the biggest cost
@@ -198,6 +198,12 @@ in anything but its generated date** or the Python patch release in its footer
 public sample a scheduled run therefore makes no commit; on a live GA4 export it keeps
 the page current.
 
+**Tracking checks (E14).** Every build checks each funnel event per day and every busy page
+per week for a silent tag. In Actions it adds a **notice** for a flag the analysis already
+handles, a **warning** for a new one, and a "Tracking checks" table to the run's summary. The
+build never fails on them: the page still publishes, with the flag in its Data quality section.
+A new warning means: read the flagged page or event before trusting the figures built on it.
+
 **Authentication is keyless** (Workload Identity Federation): GitHub's short-lived
 OIDC token is exchanged for a service account that can only run BigQuery jobs, and
 only for this repo's `main` branch. No key exists to store, leak or rotate.
@@ -219,7 +225,7 @@ variables: this repo's Actions logs are public, and only secrets are masked in t
 `product_brief_ga4_funnel.md`; writing a new brief stays a local step (notebook
 Section 9), checked before it is committed.
 
-**Cost:** about 17 GB per run, ~75 GB a month weekly — inside BigQuery's 1 TB monthly
+**Cost:** about 18 GB per run, ~80 GB a month weekly — inside BigQuery's 1 TB monthly
 free tier, but it shares that quota with local runs.
 
 ---

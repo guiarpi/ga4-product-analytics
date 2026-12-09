@@ -36,7 +36,7 @@ The notebook, the dashboard and this README share one numbering: one question pe
 | # | Question | What is computed |
 |---|---|---|
 | 1 | **Setup and data** | Config, date range, event inventory |
-| 2 | **Data quality — read before the numbers** | What untagged sessions are (short, not bots); `view_item` as a list impression; why `session_start` events (267,443) exceed sessions (267,358): 85 repeated starts in 78 sessions; why the window starts on 26 Nov (add-to-cart tracking) |
+| 2 | **Data quality — read before the numbers** | What untagged sessions are (short, not bots); `view_item` as a list impression; why `session_start` events (267,443) exceed sessions (267,358): 85 repeated starts in 78 sessions; why the window starts on 26 Nov (add-to-cart tracking); tracking checks that run on every build and flag a silent event or page tag |
 | 3 | **Where does the funnel leak?** | The sequential session funnel, revenue, landing pages with a page / tracking / entry-traffic diagnosis, time to convert, purchases outside the funnel and abandoned carts bought later, what changed from December to January |
 | 4 | **Is it the traffic?** | The funnel by the session's own channel and by country, each with a chi-square test and Cramér's V |
 | 5 | **Is it the device?** | The funnel by device, with Wilson intervals and a chi-square test |
@@ -67,7 +67,6 @@ The dashboard is static HTML with interactivity: a funnel segment menu (all, exc
 
 Planned, not built — details in the [roadmap](docs/future_enhancements.md):
 
-- **A tracking monitor in the weekly build (E14):** both tracking gaps here were found by hand; this flags a silent event or page automatically.
 - **Open questions in the findings (E15–E19):** listing pages compared within price bands; where the untagged landings come from; a user-level funnel beside the session one; site search vs browsing; promotions and banners.
 - **A Power BI version (E7):** build guide and data export ready.
 
@@ -111,7 +110,7 @@ Planned, not built — details in the [roadmap](docs/future_enhancements.md):
 | `requirements.txt`, `requirements-dev.txt`, `requirements-lock.txt` | Dependencies as ranges; test tools; the exact versions behind the committed outputs |
 | `product_brief_ga4_funnel.md`, `product_brief_context.json` | The reviewed AI brief and the exact context it was written from — written by Section 9, committed so the scheduled build can embed it |
 | [`docs/DASHBOARD_GUIDE.md`](docs/DASHBOARD_GUIDE.md) | Runbook: regenerate, check, publish and adapt the dashboard |
-| [`docs/future_enhancements.md`](docs/future_enhancements.md) | Roadmap: what was built (E1–E13) and what is planned (E14–E19, and a Power BI version, E7) |
+| [`docs/future_enhancements.md`](docs/future_enhancements.md) | Roadmap: what was built (E1–E14) and what is planned (E15–E19, and a Power BI version, E7) |
 | `index.html`, `.nojekyll`, `assets/` | GitHub Pages plumbing and the README screenshot |
 | `LICENSE` | MIT |
 
@@ -154,7 +153,7 @@ export GA4_DATE_START="20240101"   # YYYYMMDD, inclusive
 export GA4_DATE_END="20240331"
 ```
 
-Every query runs under a cost cap of 5 GB billed per query: BigQuery refuses, without charging, any query that would bill more. On the public sample the largest query scans about 1.6 GB, and a full dashboard run about 17 GB. A larger export may need a higher cap, and you can see what a run would scan before running it:
+Every query runs under a cost cap of 5 GB billed per query: BigQuery refuses, without charging, any query that would bill more. On the public sample the largest query scans about 1.6 GB, and a full dashboard run about 18 GB. A larger export may need a higher cap, and you can see what a run would scan before running it:
 
 ```bash
 python generate_dashboard.py --dry-run     # free estimate per query; runs nothing
