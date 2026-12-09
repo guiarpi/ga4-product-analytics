@@ -48,10 +48,12 @@ Markets are uniform (E11), and January is compared with December (E12). Running 
 tracking gap — `add_to_cart` missing on most days 1–25 Nov 2020 — so the window now starts on
 26 Nov 2020 and every figure was recomputed.
 
-**Next — platform extensions (E7, E8)**
-Power BI and scheduled regeneration carry platform dependencies or secret management. Their
-value is marginal once the analysis is complete. Test CI is already in place, so E8 is only
-the scheduled BigQuery run.
+**Done — scheduled regeneration (E8)**
+Keyless weekly rebuild, enabled after a passing first run on 5 Dec 2026.
+
+**Next — Power BI (E7)**
+The build guide and the data export are ready; the report waits for the owner's go-ahead and a
+Windows environment. Its value is marginal now that the analysis is complete.
 
 ---
 
@@ -371,13 +373,15 @@ action and sizing updated to match.
 **Status:** Implemented 2026-11-21 — `queries.landing_diagnosis_sql` (one pass; visitors who land on
 a page vs those who reach it from inside, week by week) and `metrics.diagnose_landing_page` (tracking /
 page / entry traffic, with stated thresholds), notebook Section 3.4, dashboard Recommendation 1, LLM
-context v5. Result: none of the four is a stock problem. The Apparel and Drinkware listings and
+context v5. Result (on the original 1 Nov window): none of the four is a stock problem. The Apparel and Drinkware listings and
 `store.html` are **entry traffic** — they show products to 25.7–35.2% of visitors who reach them from
 inside the site, but landing visitors leave at once and 62% carry no channel tag. The Dino Game Tee
 page is **tracking**: `view_item` was silent from 30 Nov 2020 to 17 Jan 2021 (0.7% of visits vs 51.6%)
 while scrolling held, and resumed on 18 Jan with behaviour unchanged. It is now left out of the
 sizing (~253 orders, $9.0k–$18.0k, down from ~316 and $11.2k–$22.5k). Open: what sends the untagged
-landing traffic — campaign or partner links without UTM tags are the first suspect.
+landing traffic — campaign or partner links without UTM tags are the first suspect. On the current
+26 Nov window the diagnosis is unchanged; the figures are 26.0–37.8% from inside, 64% untagged and
+~315 orders, $11.1k–$22.2k (README, dashboard Recommendation 1).
 
 ---
 
