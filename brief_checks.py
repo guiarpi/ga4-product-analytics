@@ -6,8 +6,8 @@ Claude and Gemini paths and covered by tests.
 
 rule_breaks(text) finds wording the system prompt forbids — certainty the
 computed verdicts do not have ("confirms", "proves"), "failing" or "broken"
-for an underperforming page, external benchmarks, and product-detail-page
-claims that view_item cannot support. The notebook asks the model once to
+for an underperforming page, external benchmarks, product-detail-page
+claims that view_item cannot support, and test lengths stated as certain. The notebook asks the model once to
 rewrite a brief that breaks a rule, and prints any break that survives so a
 person reviews it before the brief is committed.
 
@@ -27,6 +27,8 @@ FORBIDDEN = (
      'rule 5: comparisons are internal — "site average", never "benchmark"'),
     (r"\b(PDPs?|product[- ]detail pages?|product pages?)\b",
      'rule 4: view_item is a list impression — no product-page claims'),
+    (r"\b(test|experiment)s? (will|would) (run|take|last)\b|\b(runs|lasts) (for )?\d+ weeks?\b",
+     'rule 14: test lengths are a minimum — "needs at least N weeks", never "will run for N weeks"'),
 )
 
 # "What to Measure Next" proposes analyses that would "confirm or refute" a
