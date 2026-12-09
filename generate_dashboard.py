@@ -890,6 +890,29 @@ rec2_cart_orders = round(abandoned_n * CART_RECOVERY * purchase_n / checkout_n) 
 rec2_cart_rev    = round(rec2_cart_orders * rev_per_purchase, 0)
 rec2_checkout_target = (checkout_n + abandoned_n * CART_RECOVERY) / carted_n * 100 if carted_n else 0.0
 
+# ── E13: how long each recommendation's test runs ────────────────────────────
+# A 50/50 split, alpha 0.05 two-sided, 80% power (metrics.test_plan). Weekly
+# volume = the window's eligible units / its weeks. Each test has ONE primary
+# metric: Rec 1 the landing sessions' product-view rate (target: the site
+# rate); Rec 2 abandoned carts bought within 7 days against the measured
+# no-campaign baseline (target: the sizing assumption — 10% more reach checkout
+# and complete at today's rate); Rec 3 each audited page's seen → carted rate
+# (target: the product-type average), one page at a time.
+window_weeks = ((_end - _start).days + 1) / 7
+# Exact site rate (view_rate is rounded to one decimal for display), as notebook 8.2.
+_site_view_exact = float(funnel_df["sessions"].iloc[1]) / total_sessions * 100
+test_rec1 = (metrics.test_plan(float(_real["view_item"].sum()) / real_landings * 100, _site_view_exact,
+                               real_landings / window_weeks) if real_landings else None)
+rec2_recovery_target = recovery_7d_pct + (CART_RECOVERY * purchase_n / checkout_n * 100 if checkout_n else 0.0)
+test_rec2 = metrics.test_plan(recovery_7d_pct, rec2_recovery_target, abandoned_n / window_weeks)
+test_rec3 = []
+for _, _r in _cat_priority.iterrows():
+    _t = metrics.test_plan(float(_r["atc_pct"]), category_benchmark, float(_r["viewing_sessions"]) / window_weeks)
+    if _t:
+        test_rec3.append({"page": _r["item_category"], **_t})
+test_weeks = metrics.TEST_WEEKS
+test_max_weeks = metrics.TEST_MAX_WEEKS
+
 # ── Executive summary (computed from real numbers) ────────────────────────────
 # One story, stated with numbers: the largest absolute loss is discovery; after
 # that, product views convert to carts at a category-dependent rate, and most
@@ -960,7 +983,8 @@ chart_html = {
 #   v5 = landing-page diagnosis (E9): tracking / page / entry traffic per weak page
 #   v6 = purchase paths and the abandoned-cart baseline (E10); markets (E11)
 #   v7 = acquisition cohorts (new users only) and the users left out of them
-BRIEF_CONTEXT_VERSION = 7
+#   v8 = test_plans: how long each recommendation's test runs (E13)
+BRIEF_CONTEXT_VERSION = 8
 brief_path = HERE / "product_brief_ga4_funnel.md"
 brief_html, brief_model, brief_stale, brief_generated = "", "AI", False, None
 if brief_path.exists():

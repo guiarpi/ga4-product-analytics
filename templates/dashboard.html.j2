@@ -326,6 +326,11 @@
       are blank, and a partial first week is excluded from the averages. The retention
       trend splits a change in Week-1 return into channel mix and within-channel change, using the channel of
       each user's first session.</p>
+      <p><strong>Test sizing.</strong> Each recommendation's test is a 50/50 split with one primary metric,
+      a two-sided 5% significance level and 80% power (normal approximation for two proportions). Weekly
+      volume is the window's eligible units divided by its {{ window_weeks|fmt('.1f') }} weeks. Units are treated as
+      independent; users come back, so a real test randomises by user and the weeks are a floor. Targets are
+      the recommendations' own: a rate measured on this site or a stated planning assumption.</p>
     </div>
   </details>
 

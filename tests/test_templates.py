@@ -42,3 +42,30 @@ def test_values_are_escaped_unless_marked_safe():
     e = env()
     assert e.from_string("{{ x }}").render(x="<Other>") == "&lt;Other&gt;"
     assert e.from_string("{{ x|safe }}").render(x="<b>ok</b>") == "<b>ok</b>"
+
+
+# ── E13: the test line reads right in each case ──────────────────────────────
+def _render_test(t):
+    tpl = env().from_string('{% from "partials/test_macros.html.j2" import test_text %}'
+                            '{{ test_text(t, "sessions", 8) }}')
+    return " ".join(tpl.render(t=t).split())
+
+
+def test_test_line_quick_test_with_a_partial_fix():
+    from metrics import test_plan
+    out = _render_test(test_plan(8.5, 20.3, weekly_units=5000))
+    assert "under a week" in out and "8.5% → 20.3%" in out
+    assert "partial fix is measurable too" in out and "longer than" not in out
+
+
+def test_test_line_untestable_target():
+    from metrics import test_plan
+    out = _render_test(test_plan(10.0, 10.5, weekly_units=500))
+    assert "longer than 8 weeks" in out and "partial fix" not in out
+
+
+def test_test_line_no_partial_fix_claim_when_4_weeks_cannot_see_one():
+    from metrics import test_plan
+    t = test_plan(10.0, 15.0, weekly_units=200)        # needs ~7 weeks: testable, but 4 weeks detect > 5pp
+    assert t["testable"] and t["detectable_pct"] > t["target_pct"]
+    assert "partial fix" not in _render_test(t)

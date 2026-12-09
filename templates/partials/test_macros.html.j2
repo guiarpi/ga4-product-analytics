@@ -1,0 +1,8 @@
+{#- E13: one test per recommendation — a 50/50 split, randomised by user. -#}
+{% macro test_weeks(t) %}{% if t.under_a_week %}under a week{% elif t.weeks_label == 1 %}about a week{% else %}about {{ t.weeks_label }} weeks{% endif %}{% endmacro %}
+{% macro test_text(t, unit, test_max_weeks) -%}
+A 50/50 split needs ~{{ t.n_per_arm|fmt(',') }} {{ unit }} per arm to detect {{ t.baseline_pct|fmt('.1f') }}% →
+{{ t.target_pct|fmt('.1f') }}%: {{ test_weeks(t) }} at today's ~{{ t.weekly_units|fmt(',.0f') }} a week.
+{% if t.testable %}A {{ t.weeks }}-week test detects a lift of {{ t.mde_pp|fmt('.1f') }}pp (to {{ t.detectable_pct|fmt('.1f') }}%){% if t.detectable_pct < t.target_pct %}, so a partial fix is measurable too{% endif %}.
+{%- else %}That is longer than {{ test_max_weeks }} weeks: test a larger change, or pool pages. A {{ t.weeks }}-week test detects {{ t.mde_pp|fmt('.1f') }}pp.{% endif %}
+{%- endmacro %}

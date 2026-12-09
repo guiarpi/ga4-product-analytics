@@ -2,6 +2,7 @@
     over the window), metric with target, confidence, main risk. Revenue ranges
     use revenue per funnel purchase; the low end halves the conversion of the
     added traffic. Targets marked as assumptions are planning choices. -#}
+{% from "partials/test_macros.html.j2" import test_weeks, test_text %}
   <div class="rec-grid">
 
     <div class="rec">
@@ -72,6 +73,10 @@
         <div class="rec-section-label">Metric · target</div>
         <p>Share of {{ "these pages' landings" if real_pages_n > 1 else "the page's landings" }} that see a product · {{ view_rate|fmt('.1f') }}% (the site rate)</p>
       </div>
+      {% if test_rec1 %}<div class="rec-section">
+        <div class="rec-section-label">Test</div>
+        <p>{{ test_text(test_rec1, "landing sessions", test_max_weeks) }}</p>
+      </div>{% endif %}
       <div class="rec-section">
         <div class="rec-section-label">Confidence</div>
         <p><strong>Medium.</strong> The diagnosis is measured — landing and inside visitors, week by week, against
@@ -117,6 +122,12 @@
         <p>Cart → checkout {{ cart_to_checkout|fmt('.1f') }}% → {{ rec2_checkout_target|fmt('.1f') }}% · Week-1 return
         {{ wk1_display }} → {{ WK1_TARGET|fmt('.0f') }}% (both planning assumptions)</p>
       </div>
+      {% if test_rec2 %}<div class="rec-section">
+        <div class="rec-section-label">Test</div>
+        <p>Primary metric: abandoned carts bought within 7 days, against the holdout. {{ test_text(test_rec2, "abandoned carts", test_max_weeks) }}
+        The target is the sizing assumption ({{ (CART_RECOVERY * 100)|fmt('.0f') }}% more carts reach checkout). Only
+        identifiable users can be reached: if a fifth of carts are, the test takes five times as long.</p>
+      </div>{% endif %}
       <div class="rec-section">
         <div class="rec-section-label">Confidence</div>
         <p><strong>Low to medium.</strong> The gap between new and returning sessions is measured, but
@@ -154,6 +165,13 @@
         <div class="rec-section-label">Metric · target</div>
         <p>Seen → carted on the audited pages · {{ category_benchmark|fmt('.1f') }}% (the product-type average)</p>
       </div>
+      {% if test_rec3 %}<div class="rec-section">
+        <div class="rec-section-label">Test</div>
+        <p>One page at a time, its viewers split 50/50 between the current and the revised listing.
+        {% for t in test_rec3 %}<strong>{{ t.page }}</strong> ({{ t.baseline_pct|fmt('.1f') }}% → {{ t.target_pct|fmt('.1f') }}%):
+        {{ test_weeks(t) }}{% if not t.testable %}, longer than {{ test_max_weeks }} weeks{% endif %}, and {{ t.weeks }} weeks detect {{ t.mde_pp|fmt('.1f') }}pp{{ '; ' if not loop.last else '.' }}
+        {% endfor %}</p>
+      </div>{% endif %}
       <div class="rec-section">
         <div class="rec-section-label">Confidence</div>
         <p><strong>Medium.</strong> Flags need the whole interval below average, but with {{ n_categories }} pages tested about
