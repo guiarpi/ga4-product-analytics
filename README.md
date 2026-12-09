@@ -42,7 +42,7 @@ The notebook, the dashboard and this README share one numbering: one question pe
 | 5 | **Is it the device?** | The funnel by device, with Wilson intervals and a chi-square test |
 | 6 | **Where in the catalogue?** | Shoppers funnel; seen → carted by product-type listing page (flagged only when the whole 95% interval is below average); price bands |
 | 7 | **Do they come back?** | Weekly cohort retention of new users (users already known before the window left out, censored cells blank, partial first week excluded), its trend (tested, then split into channel mix and within-channel change), new vs returning |
-| 8 | **What should we do?** | Three recommendations in one format: problem, action, sized revenue, metric and target, confidence, main risk |
+| 8 | **What should we do?** | Three recommendations in one format: problem, action, sized revenue, metric and target, how long its test needs, confidence, main risk |
 | 9 | **AI-written product brief** | The computed results and verdicts, as JSON, to an LLM; the brief is checked against them and embedded in the dashboard |
 
 The dashboard is static HTML with interactivity: a funnel segment menu (all, excluding untagged, new, returning, each device, each channel, the largest countries), a revenue-opportunity calculator, sort and view toggles, sortable tables and collapsible caveats.
@@ -101,7 +101,7 @@ The dashboard is static HTML with interactivity: a funnel segment menu (all, exc
 | `requirements.txt`, `requirements-dev.txt`, `requirements-lock.txt` | Dependencies as ranges; test tools; the exact versions behind the committed outputs |
 | `product_brief_ga4_funnel.md`, `product_brief_context.json` | The reviewed AI brief and the exact context it was written from — written by Section 9, committed so the scheduled build can embed it |
 | [`docs/DASHBOARD_GUIDE.md`](docs/DASHBOARD_GUIDE.md) | Runbook: regenerate, check, publish and adapt the dashboard |
-| [`docs/future_enhancements.md`](docs/future_enhancements.md) | Roadmap: what was built (E1–E12) and what is planned — experiment design for the recommendations (E13), a tracking monitor (E14) and a Power BI version (E7) |
+| [`docs/future_enhancements.md`](docs/future_enhancements.md) | Roadmap: what was built (E1–E13) and what is planned — a tracking monitor (E14) and a Power BI version (E7) |
 | `index.html`, `.nojekyll`, `assets/` | GitHub Pages plumbing and the README screenshot |
 | `LICENSE` | MIT |
 

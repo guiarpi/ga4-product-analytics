@@ -12,7 +12,7 @@ analysis). Section 5 is the agreed to-do list, in order.
 |---|---|
 | Branch | `main`, in sync with GitHub (E9–E12 and the window change pushed 5 Dec) |
 | **Analysis window** | **26 Nov 2020 – 31 Jan 2021** (was 1 Nov). `add_to_cart` is missing on 20 of the 25 days before 26 Nov; `config.DATE_START` defaults to 20201126 and the check (§2.3, Data quality 4) runs on every build |
-| Tests | 148 pass offline (`python -m pytest -q`), `pyflakes` clean; GitHub Actions `tests` on 3.11–3.13 |
+| Tests | 162 pass offline (`python -m pytest -q`), `pyflakes` clean; GitHub Actions `tests` on 3.11–3.13 |
 | Live dashboard | https://guiarpi.github.io/ga4-product-analytics/dashboard.html |
 | BigQuery quota | Free tier, 1 TB of scanned bytes per month (reset 1 Dec). A full notebook run or dashboard rebuild scans ~16 GB: dry-run first |
 | Workflow `regenerate dashboard` (E8) | **Enabled** (weekly, Mondays 06:17 UTC). First manual run 5 Dec: keyless auth, dry run (15.4 GB) and rebuild passed; project ID absent from the log. It committed once because the footer's Python patch release differed (3.13.13 local vs 3.13.18 on the runner); `ci_utils` now ignores that |
@@ -65,6 +65,7 @@ analysis). Section 5 is the agreed to-do list, in order.
 | E12 — what changed | Jan 2021 vs Dec 2020 (holiday caveat): saw → carted 30.3% → 19.6%, session → purchase 1.15% → 0.69%, both real at 95% | 5 Dec |
 | Window change | Found while running E12: `add_to_cart` missing 1–25 Nov 2020. Window moved to 26 Nov; every number recomputed (CVR 0.77% → 0.98%, saw → carted 19.8% → 26.3%). Retention trend now tests the change first: Dec vs Jan is within noise, so no trend is claimed | 5 Dec |
 | Acquisition cohorts (8 Dec) | The first cohort looked far stickier than the rest. Cause: **left-censoring** — users whose first session in the window has GA4 session number > 1 were acquired earlier (8,713 users, 4.2%; next-week return 16.8% vs 3.4% for new users). Cohorts are now new users only (`queries._first_session_start_cte`, `cohort_coverage_sql`), the users left out are disclosed. Week-1 return 3.7% → 3.3%; Dec → Jan is now a real rise, 3.2% → 3.5% (CI +0.15 to +0.50pp), within all 6 channels, the mix worked against it | 8 Dec |
+| E13 — test sizing (9 Dec) | Each recommendation's 50/50 test: units per arm, minimum weeks, lift detectable in 4 weeks (`stats_utils.n_per_arm`/`mde`, `metrics.test_plan`). All three testable within 8 weeks; cart recovery's limit is reach. Brief context v8; brief must say "needs at least N weeks" | 9 Dec |
 | Brief checks | `brief_checks.py`: forbidden wording (confirms/proves, failing/broken, benchmark, product page) → one revision request; survivors printed for review | 5 Dec |
 | E7 step 1 | `pbi_*` extracts (built from the dashboard's own SQL; all 23 dashboard queries byte-identical); `powerbi_export.py`; private guide rewritten | `4c42ba5`, `64e5ef5`, `8a6c70b` |
 | E8 | Weekly and manual keyless rebuild; brief tracked; setup script run and verified; enabled and first run 5 Dec | `f8eeee7`, `7a35deb`, `890ce4f` |
@@ -102,7 +103,7 @@ The quota reset was confirmed on 5 Dec 2026. Before heavy work, run `python gene
    (`--inplace` writes only on success; Gemini may return 503, and §9.5 retries, then skips).
 3. Re-save the JSON: `json.dumps(nb, indent=1, ensure_ascii=False)`, no trailing newline.
 4. Accept only if: execution counts 1..N, no errors, output in every code cell, 8 PNG charts,
-   the brief says `Context v7`, `brief_checks.rule_breaks` finds nothing, and **every number
+   the brief says `Context v8`, `brief_checks.rule_breaks` finds nothing, and **every number
    traces** to `product_brief_context.json` ($k figures are rounded from it).
 5. `python generate_dashboard.py`; read the page text against the notebook (sizing must agree).
 6. README key findings, roadmap, this file; secret scan; commit and push.
@@ -122,8 +123,8 @@ window and E10–E12 on 6 Dec 2026. The export also writes E10 (`fct_purchase_pa
 `stats_tests`, and checks the purchase paths against `fct_sessions` before writing.
 
 ### 5.3 · Later
-E13 (experiment design for the recommendations) and E14 (tracking monitor in the weekly build)
-are planned in `docs/future_enhancements.md`, not started. E7 (5.2) waits for the owner.
+E13 (experiment design) is done (9 Dec). E14 (tracking monitor in the weekly build) is planned in
+`docs/future_enhancements.md`, not started. E7 (5.2) waits for the owner.
 
 ### Always, after any of the above
 Update the README key findings if headline numbers change; update the roadmap status; update

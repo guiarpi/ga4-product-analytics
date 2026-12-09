@@ -34,7 +34,7 @@ medians; a lock file of the versions behind the committed outputs.
 | E12 | Period-over-period comparison | ✅ done | 4–6 | Medium | Medium | a second data window |
 | E7 | Power BI dashboard build | planned — step 1 done | 10–11 | Medium | Medium | E4, Windows |
 | E8 | Scheduled dashboard regeneration in CI | ✅ Done (first run 5 Dec 2026) | 3–5 | Low | Medium | E4, E5 |
-| E13 | Experiment design for the three recommendations | planned | 3–4 | High | Low | — |
+| E13 | Experiment design for the three recommendations | ✅ done | 3–4 | High | Low | — |
 | E14 | Tracking monitor in the weekly build | planned | 3–5 | Medium | Low | E8 |
 
 ---
@@ -53,9 +53,12 @@ tracking gap — `add_to_cart` missing on most days 1–25 Nov 2020 — so the w
 **Done — scheduled regeneration (E8)**
 Keyless weekly rebuild, enabled after a passing first run on 5 Dec 2026.
 
-**Next — from findings to tests and controls (E13, E14)**
-E13 says how each recommendation would be tested and how long that takes; E14 turns the two
-tracking gaps found by hand into a check that runs every week. Neither needs much BigQuery quota.
+**Done — from findings to tests (E13)**
+Each recommendation now says how its test is split, how many units it needs and how many weeks.
+
+**Next — a tracking monitor (E14)**
+E14 turns the two tracking gaps found by hand into a check that runs every week. It needs little
+BigQuery quota.
 
 **Then — Power BI (E7)**
 The build guide and the data export are ready; the report waits for the owner's go-ahead and a
@@ -491,6 +494,17 @@ not testable as stated; the page should say so rather than imply it is.
   notebook §8.x; brief context (bump `BRIEF_CONTEXT_VERSION`).
 - Caveats stated: sessions are not independent units (users return), so randomise by user and
   treat the session-based numbers as optimistic; one primary metric per test.
+
+**Done (Dec 2026).** `stats_utils.n_per_arm` and `mde` (Fleiss, no continuity correction; tested
+against the textbook 686 per arm for 10% vs 15%), `metrics.test_plan`, a "Test" line in each
+recommendation card, notebook §8.2 and `test_plans` in brief context v8. On the 9.6-week window,
+50/50, 5% two-sided, 80% power: Recommendation 1 (landing sessions that see a product, 7.9% → 20.3%)
+needs ~123 sessions per arm, under a week, and a 4-week test detects +1.1pp; cart recovery (bought
+within 7 days, 7.6% → 12.8%) needs ~514 abandoned carts per arm, about 2 weeks at full reach — only
+identifiable users can be reached, so at a fifth of carts about five times as long; Bags and
+Women's need about 2 weeks each and Men's / Unisex about 6 (its gap to the 29.7% average is only
+3.3pp). Every target is testable inside 8 weeks; the constraint is reach, not traffic. The brief
+must quote test lengths as minimums (`brief_checks` rule 14).
 
 ---
 
