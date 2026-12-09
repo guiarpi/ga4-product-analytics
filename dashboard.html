@@ -4878,20 +4878,21 @@ A 4-week test detects a lift of 2.6pp (to 10.1%), so a partial fix is measurable
     <div class="dq-foot">
       <h4 class="dq-h">5 · Tracking checks, on every build</h4>
       <p>Both tracking gaps in this analysis were first found by hand. These checks now run on every
-      build, including the weekly one, and flag a silent tag rather than let it pass as a product problem.
-      <strong>Events:</strong> each funnel event is compared, day by day, with the step before it; a day is
+      build, including the weekly one, and flag a silent tag rather than let it pass as a product problem.</p>
+      <p><strong>Events:</strong> each funnel event is compared, day by day, with the step before it; a day is
       flagged when it records under 10% of what the earlier step predicts
       (at least 20 expected).
       Inside the window, no event goes quiet.
       Run from 1 Nov 2020, it also flags 21
       days before the window, all on <code>add_to_cart</code>:
       the gap in section 4, caught by the general rule (20 by section 4's stricter one, under
-      1% of impressions).
-      <strong>Pages:</strong> 27 pages viewed in at least 1%
+      1% of impressions).</p>
+      <p><strong>Pages:</strong> 27 pages viewed in at least 1%
       of sessions are checked week by week (9 more, such as sign-in and basket, never show
       products and are skipped); a page is flagged when its product-view rate stays under
       10% of its usual rate for 3+ weeks.
-      <strong><code>/Google+Redesign/Apparel/Google+Dino+Game+Tee</code></strong>: tag silent,
+      </p>
+      <p><strong><code>/Google+Redesign/Apparel/Google+Dino+Game+Tee</code></strong>: tag silent,
       30 Nov 2020 to 17 Jan 2021 — products viewed on 0.7% of visits against
       61.7% in other weeks, while scrolling held (6.2% vs
       8.3%). Known: diagnosed as a tracking gap in Recommendation 1 and left

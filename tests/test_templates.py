@@ -69,3 +69,16 @@ def test_test_line_no_partial_fix_claim_when_4_weeks_cannot_see_one():
     t = test_plan(10.0, 15.0, weekly_units=200)        # needs ~7 weeks: testable, but 4 weeks detect > 5pp
     assert t["testable"] and t["detectable_pct"] > t["target_pct"]
     assert "partial fix" not in _render_test(t)
+
+
+# ── E14: the tracking-check paragraph says what scrolling did ─────────────────
+def test_tracking_check_wording_follows_the_kind_of_gap():
+    src = (TEMPLATES / "partials" / "data_quality.html.j2").read_text()
+    i = src.index("{% for g in tracking_page_gaps %}")
+    tpl = env().from_string(src[i:src.index("{% endfor %}", i) + len("{% endfor %}")])
+    g = {"page": "/p", "from": "1 Dec", "to": "21 Dec", "rate_in": 0.5, "rate_out": 30.0,
+         "scroll_in": 2.0, "scroll_out": 9.0, "known": False}
+    silent = " ".join(tpl.render(tracking_page_gaps=[dict(g, kind="tag silent")]).split())
+    broken = " ".join(tpl.render(tracking_page_gaps=[dict(g, kind="page stopped showing products")]).split())
+    assert "while scrolling held" in silent and "scrolling fell too" not in silent
+    assert "and scrolling fell too" in broken and "New — check this" in broken
