@@ -44,8 +44,8 @@ export GA4_PROJECT_ID="your-gcp-project"   # or: gcloud config set project …
 
 ### Cost control
 
-A full run executes 22 BigQuery jobs (20 queries, plus the funnel again for each of the
-two comparison months) and scans about 15 GB on the public sample —
+A full run executes 23 BigQuery jobs (21 queries, plus the funnel again for each of the
+two comparison months) and scans about 17 GB on the public sample —
 well inside BigQuery's 1 TB monthly free tier.
 
 - Every query is partition-pruned (`_TABLE_SUFFIX BETWEEN`) — the biggest cost
@@ -219,7 +219,7 @@ variables: this repo's Actions logs are public, and only secrets are masked in t
 `product_brief_ga4_funnel.md`; writing a new brief stays a local step (notebook
 Section 9), checked before it is committed.
 
-**Cost:** about 15 GB per run, ~65 GB a month weekly — inside BigQuery's 1 TB monthly
+**Cost:** about 17 GB per run, ~75 GB a month weekly — inside BigQuery's 1 TB monthly
 free tier, but it shares that quota with local runs.
 
 ---
