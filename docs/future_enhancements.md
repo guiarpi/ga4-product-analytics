@@ -3,10 +3,10 @@
 Roadmap for extending this project. Items are grounded in the specific gaps and
 unanswered questions from the current analysis — not generic best practice.
 
-**Current state (2026-12-05):** E1–E6 and E9–E12 are done. The analysis answers, in order: where the
+**Current state (2026-12-09):** E1–E6 and E8–E13 are done; E14–E19 are planned, and E7 (Power BI) is on standby. The analysis answers, in order: where the
 funnel leaks (including landing pages), whether it is the traffic, the device or the
 catalogue (listing pages and price bands), whether visitors come back (with the trend and
-new vs returning), and what to do — three recommendations sized in revenue — plus a
+new vs returning), and what to do — three recommendations sized in revenue, each with a test design — plus a
 data-quality section and an AI-written brief checked against the computed results. All
 against the GA4 public e-commerce sample, 26 Nov 2020 – 31 Jan 2021 (the sample starts on
 1 Nov, but `add_to_cart` is missing on most days before 26 Nov).
@@ -36,6 +36,11 @@ medians; a lock file of the versions behind the committed outputs.
 | E8 | Scheduled dashboard regeneration in CI | ✅ Done (first run 5 Dec 2026) | 3–5 | Low | Medium | E4, E5 |
 | E13 | Experiment design for the three recommendations | ✅ done | 3–4 | High | Low | — |
 | E14 | Tracking monitor in the weekly build | planned | 3–5 | Medium | Low | E8 |
+| E15 | Listing pages compared within price bands | planned | 2–3 | Medium | Low | — |
+| E16 | Where the untagged landings come from | planned | 2–3 | Medium | Low | — |
+| E17 | A user-level funnel alongside the session funnel | planned | 3–4 | Medium | Low | — |
+| E18 | Site search vs browsing | planned | 3–4 | Medium | Low | — |
+| E19 | Promotions and banners | planned | 2–3 | Low–Medium | Low | — |
 
 ---
 
@@ -59,6 +64,12 @@ Each recommendation now says how its test is split, how many units it needs and 
 **Next — a tracking monitor (E14)**
 E14 turns the two tracking gaps found by hand into a check that runs every week. It needs little
 BigQuery quota.
+
+**Later — open questions in the findings (E15–E19)**
+Each takes one question the current analysis leaves open: whether price or presentation explains
+the weak listing pages (E15), what sends the untagged landing traffic (E16), how much the session
+view understates multi-visit journeys (E17), and whether search and promotions help visitors reach
+a product (E18, E19). Goals and reasons only; each gets a plan when it is picked up.
 
 **Then — Power BI (E7)**
 The build guide and the data export are ready; the report waits for the owner's go-ahead and a
@@ -535,6 +546,84 @@ routine.
 
 ---
 
+### E15 · Listing pages compared within price bands
+
+**Goal:** Compare the product-type listing pages' seen → carted rates within the same price band,
+so that how a page presents its products is separated from what the products cost.
+
+**Why it matters:** price is the stated confounder for Recommendation 3 — items at $10–20 are
+carted at 16.3%, items at $30–50 at 8.7%. A page full of dearer items can sit below average with
+nothing wrong on the page; a gap that holds within each band points at the page.
+
+**Effort:** 2–3 h | **Impact:** Medium | **Risk:** Low | **Prerequisite:** —
+
+**Status:** planned. Check first that enough items per page fall in each band to compare.
+
+---
+
+### E16 · Where the untagged landings come from
+
+**Goal:** Find what sends the untagged sessions that land on the three entry-traffic pages
+behind Recommendation 1, from each session's referring page (`page_referrer`).
+
+**Why it matters:** it is E9's open question. 64% of those landings carry no channel tag, and the
+fix depends on the source: untagged campaign or partner links are fixed at the link, not on the
+page. Check first whether the referrer survives the sample's obfuscation; if it does not, record
+that and close the question.
+
+**Effort:** 2–3 h | **Impact:** Medium | **Risk:** Low (may come back empty) | **Prerequisite:** —
+
+**Status:** planned.
+
+---
+
+### E17 · A user-level funnel alongside the session funnel
+
+**Goal:** Build the funnel per user over the window (saw a product, carted, checked out, bought in
+any session) and set it beside the session funnel.
+
+**Why it matters:** the funnel is session-scoped, and 996 purchasing sessions fall outside it
+(E10). A user-level view shows how much the session view understates journeys that span several
+visits, and which step loses people rather than visits. Cookies limit it: a person on two devices
+is two users.
+
+**Effort:** 3–4 h | **Impact:** Medium | **Risk:** Low | **Prerequisite:** —
+
+**Status:** planned.
+
+---
+
+### E18 · Site search vs browsing
+
+**Goal:** Compare sessions that use site search (`view_search_results`, with the search term) with
+those that only browse: how often each sees a product, and which searches are followed by no
+product view.
+
+**Why it matters:** discovery is the largest loss — 79.7% of sessions leave without seeing a
+product. Search is the other route to a product; searches that lead nowhere point at missing
+products or poor results rather than at the pages.
+
+**Effort:** 3–4 h | **Impact:** Medium | **Risk:** Low | **Prerequisite:** —
+
+**Status:** planned. Check first how many sessions search and whether the terms survive the
+obfuscation; searching is self-selected, so the comparison is descriptive, not causal.
+
+---
+
+### E19 · Promotions and banners
+
+**Goal:** Measure whether banner views and clicks (`view_promotion`, `select_promotion`) lead to
+product views, or take visitors to pages that show none.
+
+**Why it matters:** also about discovery. Promotions are the site's own attempt to steer visitors
+to products; if clicks end on pages without products, that is a cheap fix.
+
+**Effort:** 2–3 h | **Impact:** Low–Medium | **Risk:** Low | **Prerequisite:** —
+
+**Status:** planned. Check first that the promotion events carry usable names in the sample.
+
+---
+
 ## Out of scope
 
 These items were explicitly considered and decided against. The boundary is
@@ -552,4 +641,4 @@ recorded here so it is deliberate rather than an oversight.
 
 ---
 
-*Last updated: 2026-11-21 · Project status: active — E1–E6 and E9 done; E10 next*
+*Last updated: 2026-12-09 · Project status: active — E1–E6 and E8–E13 done; E14 next; E15–E19 planned; E7 on standby*

@@ -63,6 +63,16 @@ The dashboard is static HTML with interactivity: a funnel segment menu (all, exc
 
 ---
 
+## What's next
+
+Planned, not built — details in the [roadmap](docs/future_enhancements.md):
+
+- **A tracking monitor in the weekly build (E14):** both tracking gaps here were found by hand; this flags a silent event or page automatically.
+- **Open questions in the findings (E15–E19):** listing pages compared within price bands; where the untagged landings come from; a user-level funnel beside the session one; site search vs browsing; promotions and banners.
+- **A Power BI version (E7):** build guide and data export ready.
+
+---
+
 ## Metric glossary
 
 | Term | Meaning here |
@@ -101,7 +111,7 @@ The dashboard is static HTML with interactivity: a funnel segment menu (all, exc
 | `requirements.txt`, `requirements-dev.txt`, `requirements-lock.txt` | Dependencies as ranges; test tools; the exact versions behind the committed outputs |
 | `product_brief_ga4_funnel.md`, `product_brief_context.json` | The reviewed AI brief and the exact context it was written from — written by Section 9, committed so the scheduled build can embed it |
 | [`docs/DASHBOARD_GUIDE.md`](docs/DASHBOARD_GUIDE.md) | Runbook: regenerate, check, publish and adapt the dashboard |
-| [`docs/future_enhancements.md`](docs/future_enhancements.md) | Roadmap: what was built (E1–E13) and what is planned — a tracking monitor (E14) and a Power BI version (E7) |
+| [`docs/future_enhancements.md`](docs/future_enhancements.md) | Roadmap: what was built (E1–E13) and what is planned (E14–E19, and a Power BI version, E7) |
 | `index.html`, `.nojekyll`, `assets/` | GitHub Pages plumbing and the README screenshot |
 | `LICENSE` | MIT |
 

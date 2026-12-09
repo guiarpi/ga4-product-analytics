@@ -124,7 +124,9 @@ window and E10–E12 on 6 Dec 2026. The export also writes E10 (`fct_purchase_pa
 
 ### 5.3 · Later
 E13 (experiment design) is done (9 Dec). E14 (tracking monitor in the weekly build) is planned in
-`docs/future_enhancements.md`, not started. E7 (5.2) waits for the owner.
+`docs/future_enhancements.md`, not started. E15–E19 (price bands within listing pages, untagged
+landing sources, user-level funnel, site search, promotions) were added 9 Dec as planned, goal and
+reason only — the owner chose to leave them as future work. E7 (5.2) waits for the owner.
 
 ### Always, after any of the above
 Update the README key findings if headline numbers change; update the roadmap status; update
