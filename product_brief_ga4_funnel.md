@@ -5,46 +5,44 @@
 ---
 
 ## Executive Summary
-The primary leak in the funnel occurs during product discovery, where only 20.3% of 267,358 sessions saw products (in B2B SaaS terms, converting from session login to feature discovery). Additionally, 65.1% of carting sessions abandon before starting checkout (the largest loss post-intent). Addressing low-intent entry landing traffic, re-engaging abandoned carts, and auditing underperforming product listing pages represent the primary growth opportunities. This analysis uses an obfuscated public sample, so all findings and planning targets require validation on production data.
+The primary drop-off across the conversion funnel occurs at discovery: only 20.3% of sessions see a product (213,045 sessions dropped), which in B2B SaaS translates to users logging in without reaching feature discovery. Borderline channel performance (9.6pp spread against a 10.0pp threshold) indicates the leak sits on the site rather than in traffic acquisition quality. Addressing untagged entry traffic on low-discovery landing pages, setting up automated cart recovery, and optimizing high-stake category listings represent the most viable opportunities to increase conversion to purchase (or B2B user activation). Note: This analysis is based on an obfuscated public sample and findings require validation on real production data.
 
 ## Key Findings
-1. **Severe Product Discovery Loss:** Only 54,313 of 267,358 sessions (20.3%) saw products, resulting in a loss of 213,045 sessions before product discovery. 
-   - **So what:** Focus on guiding site landing traffic to product listings rather than changing channel mix, as acquisition channel variation is borderline (a 9.6 percentage point spread across channels against the 10.0 percentage point site-vs-traffic threshold).
-2. **High Post-Intent Cart Abandonment:** 9,292 of 14,268 carting sessions (65.1%) drop off without starting checkout. 
-   - **So what:** Re-engaging identifiable cart abandoners offers a high-return recovery opportunity, which must beat the baseline where 7.6% of abandoned carts purchase unprompted within 7 days.
-3. **Listing Page Underperformance in Top Categories:** Out of 12 ranked product-type listing pages, 6 convert from seen to carted below the 29.7% product-type average with 95% confidence. The top three by potential impact are Bags (17.8% seen-to-carted rate, 413 carts at stake), Women's (20.2%, 322 carts at stake), and Men's / Unisex (26.4%, 319 carts at stake), representing 1,054 of the 1,678 total carts at stake across all flagged pages.
-   - **So what:** Audit listing layouts and item ordering on these three listing pages to bring their cart rates up to the site product-type average.
-4. **Entry-Traffic Landing Page Leakage:** 3 landing pages (`/Google+Redesign/Apparel`, `/store.html`, `/Google+Redesign/Lifestyle/Drinkware`) take 52,517 landings where only 7.4% to 10.0% of landing visitors saw products. However, visitors reaching these same pages from inside the site saw products at a rate of 26.1% to 37.8%.
-   - **So what:** The leakage is driven by external untagged entry traffic (62.6% to 72.9% missing channel tags) rather than page design, requiring traffic source auditing rather than redesigning page layouts.
-5. **No Significant Variance Across Devices or Markets:** Device purchase rates show no statistically significant difference (desktop 1.0%, mobile 1.0%, tablet 1.0%; p = 0.315). Similarly, saw-product rates across 16 country markets span just 2.8 percentage points (Germany at 18.5% to Italy at 21.3%).
-   - **So what:** Avoid spending engineering effort on device-specific or market-specific user flows; discovery challenges are uniform across segments.
+1. **Primary Funnel Leak is at Product Discovery:** 79.7% of starting sessions (213,045 sessions) end without seeing a single product, leaving overall session-to-purchase conversion at 1.0% (session_start → login, view_item → feature discovery, purchase → activation).
+   - **So what:** Product managers must focus on initial landing experience and site navigation to guide users to product listings before attempting downstream checkout optimizations.
+2. **Heavy Intent Loss at Cart Abandonment:** 65.1% of carting sessions (9,292 sessions) never reach checkout, representing the single largest drop-off point after purchase intent is expressed.
+   - **So what:** Implementing targeted cart recovery will capture high-intent users, as 7.6% of abandoned cart users currently return to buy within 7 days even without active recovery campaigns.
+3. **Three Core Product Listings Underperform internal Site Averages:** Listing pages for Bags (17.78% seen-to-carted), Women's (20.21%), and Men's / Unisex (26.43%) fall below the 29.68% product-type average with 95% confidence, accounting for 1,054 carts at stake out of 1,678 total across all flagged pages.
+   - **So what:** Merchandising teams should audit listing layouts and product positioning specifically for these three categories to capture lost add-to-cart demand.
+4. **Low-Discovery Landing Pages Suffer From Entry-Traffic Misalignment:** Three entry-traffic landing pages (`/Google+Redesign/Apparel`, `/store.html`, `/Google+Redesign/Lifestyle/Drinkware`) receive 52,517 landings where visitors rarely see a product (7.4% to 10.0%), yet convert well (26.1% to 37.8%) when visitors arrive from inside the site.
+   - **So what:** Do not redesign or change navigation on these pages; instead, audit external traffic sources and direct untagged entry traffic to intent-matched landing destinations.
 
 ## Hypotheses
-1. **[MEDIUM confidence — Listing page underperformance in Bags, Women's, and Men's / Unisex is driven by listing layout and item arrangement.]**
-   - **Evidence:** Bags (17.8%), Women's (20.2%), and Men's / Unisex (26.4%) convert below the 29.7% product-type average with 95% confidence, representing 1,054 carts at stake.
-   - **Confounder:** Price and listing composition: item price correlates inversely with carting rates (-0.39 rank correlation), and items shown in broad mixed listings attract less focused intent than standalone category listings.
-2. **[MEDIUM confidence — Poor product discovery on top landing pages is caused by misrouted or low-intent external traffic.]**
-   - **Evidence:** Landing visitors on entry pages see products at 7.4%–10.0%, while internal visitors arriving at the same pages see products at 26.1%–37.8%. Between 62.6% and 72.9% of these landing sessions lack channel tags.
-   - **Confounder:** Very short untagged sessions: if entry landings represent automated bots or accidental clicks, the reachable user opportunity is smaller than sized.
-3. **[MEDIUM confidence — Targeted recovery campaigns can capture abandoned cart intent beyond passive return behavior.]**
-   - **Evidence:** Returning sessions convert to purchase at 2.34% compared to 0.52% for new sessions (a 4.5x ratio), while 65.1% of carting sessions (9,292 sessions) currently drop off before checkout.
-   - **Confounder:** Self-selection: users who return unprompted have higher baseline purchase intent, meaning returning conversion rates serve as an upper bound rather than a projected campaign outcome.
+1. **[MEDIUM confidence] — Higher item prices reduce listing-level cart additions across underperforming categories.**
+   - **Evidence:** Lower-priced categories like Writing ($3.00 median price, 49.3% seen-to-carted) out-convert higher-priced categories like Women's ($29.00 median price, 20.2% seen-to-carted), and items priced under $10 convert at 12.1% compared to 8.7% for items priced $30–$50.
+   - **Confounder:** Rank correlation between category price and seen-to-carted rate is weak (-0.39, p = 0.205), and category listing composition (whether products are seen in broad mixed lists vs. dedicated category pages) affects discovery context.
+2. **[MEDIUM confidence] — Poor discovery performance on key landing pages is driven by mismatched entry traffic rather than page usability flaws.**
+   - **Evidence:** Visitors arriving internally to `/Google+Redesign/Apparel` reach product views at 28.6%, whereas direct landings reach product views at only 7.4%; 62.6% to 72.9% of these landing sessions lack channel tags.
+   - **Confounder:** Short, untagged sessions: if a significant portion of untagged traffic consists of bot or accidental bounces, the actual addressable volume of intent traffic is smaller than measured.
+3. **[MEDIUM confidence] — Prompting abandoned-cart users via re-engagement will increase total conversions beyond organic return rates.**
+   - **Evidence:** Returning sessions convert to purchase at 2.34% (4.5x the 0.52% rate of new sessions), establishing a higher conversion propensity among returning shoppers.
+   - **Confounder:** Self-selection: users who return unprompted are inherently more motivated, meaning returning rates serve as an upper bound rather than a guaranteed outcome of re-engagement campaigns.
 
 ## Recommended Actions
-1. **Fix Discovery on Weak Entry Landing Pages**
-   - **What:** Investigate inbound traffic sources and search routing sending untagged visitors to `/Google+Redesign/Apparel`, `/store.html`, and `/Google+Redesign/Lifestyle/Drinkware`. Route external traffic to pages that match user expectations. Set up tracking alerts for `/Google+Redesign/Apparel/Google+Dino+Game+Tee` (where a tracking gap muted `view_item` events from 30 Nov 2020 to 17 Jan 2021) without modifying the page itself.
-   - **Why:** Capturing lost views on entry-traffic landing pages is estimated to yield 315 orders and $11,110–$22,219 in revenue (derived from a planning assumption that added product-viewing sessions convert at 50–100% of the current saw-to-purchase rate).
-   - **Metric:** Landing sessions that see a product (baseline: 7.9%, target: 20.3% as a planning assumption); needs at least 1 week.
-2. **Execute Cart Recovery and Re-engagement Campaigns**
-   - **What:** Deploy automated cart recovery communications (email/push) for identifiable cart abandoners, and re-engage dormant users to increase retention.
-   - **Why:** Recovering abandoned carts is sized to yield 491 orders and $34,633 in revenue (planning assumption: 10% of abandoned carts reach checkout). User re-engagement adds $2,669–$14,019 in revenue (planning assumption: Week-1 return rate reaches the 8.0% target). Campaigns must measure lift against the 7.6% unprompted 7-day recovery baseline.
-   - **Metric:** Abandoned carts bought within 7 days (baseline: 7.6%, target: 12.8% as a planning assumption); needs at least 2 weeks.
-3. **Audit Listing Pages for Bags, Women's, and Men's / Unisex**
-   - **What:** Review product placement, sorting options, and listing density on the Bags, Women's, and Men's / Unisex category listing pages.
-   - **Why:** Elevating these three listing pages to the 29.7% product-type average targets 194 orders and $6,842–$13,684 in revenue (planning assumption: added carts convert to purchase at current cart rates at the upper end).
-   - **Metric:** Seen-to-carted rate on each listing page (baselines: Bags 17.8%, Women's 20.2%, Men's / Unisex 26.4%; target: 29.7% as a planning assumption). Testing Bags needs at least 2 weeks, Women's needs at least 2 weeks, and Men's / Unisex needs at least 6 weeks.
+1. **Optimize Acquisition Traffic Routing for Low-Discovery Landing Pages**
+   - **What:** Identify and redirect external links and search traffic feeding untagged sessions into `/Google+Redesign/Apparel`, `/store.html`, and `/Google+Redesign/Lifestyle/Drinkware` toward intent-matched categories. Set up automated measurement alerts for tracking gaps on pages like `/Google+Redesign/Apparel/Google+Dino+Game+Tee`.
+   - **Why:** Sized to unlock 315 orders and $11.1k–$22.2k ($11,110–$22,219) in revenue, assuming added product-viewing sessions convert at 50–100% of the current saw-to-purchase rate as a planning assumption.
+   - **Metric:** Landing sessions that see a product (baseline 7.9%, target 20.3% as a planning assumption); split test needs at least 1 week.
+2. **Deploy Re-engagement and Abandoned Cart Recovery Campaigns**
+   - **What:** Trigger automated cart recovery messages for identifiable users who abandon carts prior to starting checkout.
+   - **Why:** Sized to generate 491 cart recovery orders ($34,633 revenue) plus $2.7k–$14.0k ($2,669–$14,019) from re-engagement, assuming 10.0% of abandoned carts reach checkout and Week-1 returns reach the 8.0% target as planning assumptions.
+   - **Metric:** Abandoned carts purchased within 7 days (baseline 7.6%, target 12.8% as a planning assumption); split test needs at least 2 weeks.
+3. **Audit Listing Layouts for Bags, Women's, and Men's / Unisex**
+   - **What:** Review item placement, list density, and listing presentation for Bags, Women's, and Men's / Unisex listing pages.
+   - **Why:** Captures up to 1,054 carts at stake across these three pages, yielding an estimated 194 orders and $6.8k–$13.7k ($6,842–$13,684) in revenue, assuming added carts convert at current rates at the upper end as a planning assumption.
+   - **Metric:** Seen-to-carted percentage on listing pages against the 29.7% product-type average (planning assumption); tests need at least 2 weeks for Bags (baseline 17.8%) and Women's (baseline 20.2%), and at least 6 weeks for Men's / Unisex (baseline 26.4%).
 
 ## What to Measure Next
-1. **Untagged Entry Traffic Breakdown:** Analyze session duration, bounce rates, and referrer URLs for `(not set)` traffic on entry landing pages to separate non-human or accidental traffic from genuine user intent.
-2. **Item-Level Price Distribution within Listings:** Evaluate whether lower seen-to-carted rates in Bags and Apparel are driven by high-price items dominating top grid positions versus list layout friction.
-3. **Checkout Initiation Drop-Off Timing:** Inspect events between adding to cart and beginning checkout to determine whether abandonment stems from unexpected fees, shipping presentation, or lack of persistent cart visibility.
+1. **Referral Link & Query Parameter Audit:** Analyze incoming URLs and referral headers on entry-traffic landing pages to identify missing UTM campaign tags and untargeted traffic drivers.
+2. **Listing Position & Exposure Type Analysis:** Breakdown seen-to-carted rates by item grid position (above vs. below fold) and listing type (focused product-type page vs. broad collection parent listing) to evaluate layout influence.
+3. **Incrementality Holdout Test for Abandoned Carts:** Run a randomized holdout group (no message sent) on cart recovery campaigns to isolate true campaign lift above the baseline 7.6% 7-day organic return purchase rate.
