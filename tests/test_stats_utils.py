@@ -3,7 +3,7 @@ import math
 
 import pytest
 
-from stats_utils import chi_square, format_p, wilson_ci, diff_ci
+from stats_utils import chi_square, format_p, wilson_ci, diff_ci, mde, n_per_arm
 
 
 def test_wilson_half_proportion():
@@ -69,3 +69,35 @@ def test_diff_ci_is_symmetric_in_sign():
     d, lo, hi = diff_ci(48, 80, 56, 70)
     assert round(d, 2) == -20.0 and round(lo / 100, 4) == -0.3339 and round(hi / 100, 4) == -0.0524
 
+
+
+# ── E13: sample size and minimum detectable effect ───────────────────────────
+def test_n_per_arm_matches_the_textbook_value():
+    # Fleiss without continuity correction: 10% vs 15%, alpha 0.05 two-sided,
+    # 80% power -> 686 per arm.
+    assert n_per_arm(0.10, 0.15) == 686
+
+
+def test_n_per_arm_is_symmetric_and_grows_as_the_gap_shrinks():
+    assert n_per_arm(0.10, 0.15) == n_per_arm(0.15, 0.10)
+    assert n_per_arm(0.10, 0.12) > n_per_arm(0.10, 0.15)
+    assert n_per_arm(0.10, 0.15, power=0.90) > n_per_arm(0.10, 0.15)
+
+
+def test_n_per_arm_rejects_degenerate_rates():
+    for p1, p2 in [(0.1, 0.1), (0.0, 0.1), (0.1, 1.0)]:
+        with pytest.raises(ValueError):
+            n_per_arm(p1, p2)
+
+
+def test_mde_inverts_n_per_arm():
+    d = mde(0.10, 686)
+    assert d == pytest.approx(0.05, abs=2e-4)
+    # The detectable lift really is detectable with that n, and a smaller one is not.
+    assert n_per_arm(0.10, 0.10 + d) <= 686
+    assert n_per_arm(0.10, 0.10 + d * 0.98) > 686
+
+
+def test_mde_is_nan_when_nothing_is_detectable():
+    assert math.isnan(mde(0.10, 0))
+    assert math.isnan(mde(0.10, 1))

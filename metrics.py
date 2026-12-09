@@ -21,11 +21,15 @@ generate_dashboard.py, kept here so they can be unit-tested (tests/).
   countries)? Spread, chi-square, Cramér's V and a practical-size verdict.
 - compare_periods: each funnel rate in two periods, the change in points with
   a 95% interval on the difference (E12).
+- test_plan: how long a 50/50 test of a recommendation needs to detect its
+  target, and the smallest lift a fixed test length can detect (E13).
 """
 
 import pandas as pd
 
-from stats_utils import wilson_ci
+from math import ceil
+
+from stats_utils import mde, n_per_arm, wilson_ci
 
 
 def site_average(successes: pd.Series, totals: pd.Series) -> float:
@@ -337,4 +341,36 @@ def compare_periods(current: dict, previous: dict) -> pd.DataFrame:
                      "change_pp": d, "ci_lo": lo, "ci_hi": hi,
                      "changed": bool(lo > 0 or hi < 0)})
     return pd.DataFrame(rows)
+
+
+# ── Experiment design (E13) ──────────────────────────────────────────────────
+TEST_WEEKS = 4          # the fixed test length the detectable lift is quoted for
+TEST_MAX_WEEKS = 8      # longer than this and the target is called untestable as stated
+
+
+def test_plan(baseline_pct: float, target_pct: float, weekly_units: float,
+              weeks: int = TEST_WEEKS, max_weeks: int = TEST_MAX_WEEKS,
+              alpha: float = 0.05, power: float = 0.80) -> dict | None:
+    """A two-arm 50/50 test of one recommendation, from the run's own numbers.
+
+    baseline_pct / target_pct: the metric today and the recommendation's target
+    (%); weekly_units: eligible units a week (sessions or carts). Returns units
+    per arm and the weeks needed to detect the target, whether that fits in
+    max_weeks, and the smallest lift (pp) a `weeks`-long test detects. None when
+    there is nothing to test (no volume, or a target not above the baseline).
+    Units are treated as independent; users come back, so randomise by user and
+    read the weeks as a floor."""
+    if not weekly_units or weekly_units <= 0 or target_pct <= baseline_pct or not 0 < baseline_pct < 100:
+        return None
+    # Plain Python types: callers pass numpy values, and the result goes into JSON.
+    baseline_pct, target_pct, weekly_units = float(baseline_pct), float(target_pct), float(weekly_units)
+    p1, p2 = baseline_pct / 100, min(target_pct, 99.9) / 100
+    n = n_per_arm(p1, p2, alpha, power)
+    weeks_needed = 2 * n / weekly_units
+    lift = float(mde(p1, int(weekly_units * weeks / 2), alpha, power) * 100)
+    return {"baseline_pct": baseline_pct, "target_pct": target_pct,
+            "weekly_units": weekly_units, "n_per_arm": n,
+            "weeks_needed": weeks_needed, "weeks_label": max(1, ceil(weeks_needed)),
+            "under_a_week": bool(weeks_needed < 1), "testable": bool(weeks_needed <= max_weeks),
+            "weeks": weeks, "mde_pp": lift, "detectable_pct": baseline_pct + lift}
 

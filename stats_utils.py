@@ -9,11 +9,15 @@ generate_dashboard.py, so both report the same intervals and tests.
   small counts and rates near 0 — e.g. a 0.8% purchase rate.
 - chi_square: Pearson chi-square test of independence on a groups × outcome
   table of [successes, failures] rows (scipy.stats.chi2_contingency).
+- n_per_arm, mde: sample size and minimum detectable effect for a two-arm test
+  of two proportions (E13), so each recommendation says how long its test runs.
 """
 
 from math import sqrt
 
-from scipy.stats import chi2_contingency
+from math import ceil
+
+from scipy.stats import chi2_contingency, norm
 
 Z95 = 1.959963984540054   # two-sided 95%
 
@@ -62,3 +66,35 @@ def chi_square(successes, totals) -> dict:
 def format_p(p: float) -> str:
     """Readable p-value: exact above 0.001, bounded below it."""
     return f"p = {p:.3f}" if p >= 0.001 else "p < 0.001"
+
+
+def n_per_arm(p1: float, p2: float, alpha: float = 0.05, power: float = 0.80) -> int:
+    """Units per arm for a two-sided test of p1 against p2 (proportions, 0–1),
+    equal arms, normal approximation (Fleiss, without continuity correction):
+    n = (z_a·√(2·p̄q̄) + z_b·√(p1q1 + p2q2))² / (p2 − p1)²."""
+    if not (0 < p1 < 1 and 0 < p2 < 1) or p1 == p2:
+        raise ValueError("need two different proportions strictly between 0 and 1")
+    za, zb = norm.ppf(1 - alpha / 2), norm.ppf(power)
+    pbar = (p1 + p2) / 2
+    num = za * sqrt(2 * pbar * (1 - pbar)) + zb * sqrt(p1 * (1 - p1) + p2 * (1 - p2))
+    return ceil(num ** 2 / (p2 - p1) ** 2)
+
+
+def mde(p1: float, n: int, alpha: float = 0.05, power: float = 0.80) -> float:
+    """Smallest upward lift (absolute, 0–1) from baseline p1 that n units per
+    arm detect — the inverse of n_per_arm, by bisection. nan if even a lift to
+    almost 100% needs more than n."""
+    if n <= 0 or not 0 < p1 < 1:
+        return float("nan")
+    hi = 1 - 1e-9
+    if n_per_arm(p1, hi, alpha, power) > n:
+        return float("nan")
+    lo = p1 + 1e-9
+    for _ in range(100):
+        mid = (lo + hi) / 2
+        if n_per_arm(p1, mid, alpha, power) <= n:
+            hi = mid
+        else:
+            lo = mid
+    return hi - p1
+

@@ -253,3 +253,40 @@ def test_cart_tracking_gaps_flags_days_with_views_but_no_carts():
     # 20201102 has too few views to judge; 20201101 is at 0.83% (< 1%); 20201104 is normal.
     assert gaps["event_date"].tolist() == ["20201101", "20201103"]
     assert gaps["cart_pct"].iloc[1] == 0.0
+
+
+# ── E13: test plans ──────────────────────────────────────────────────────────
+def test_test_plan_weeks_and_detectable_lift():
+    from metrics import test_plan
+    from stats_utils import n_per_arm
+    t = test_plan(10.0, 15.0, weekly_units=343)
+    assert t["n_per_arm"] == n_per_arm(0.10, 0.15) == 686
+    assert t["weeks_needed"] == pytest.approx(4.0)          # 2 × 686 / 343
+    assert t["weeks_label"] == 4 and t["testable"] and not t["under_a_week"]
+    # A 4-week test is exactly as long as the target needs, so it detects ~5pp.
+    assert t["mde_pp"] == pytest.approx(5.0, abs=0.05)
+
+
+def test_test_plan_flags_an_untestable_target_and_a_quick_one():
+    from metrics import test_plan
+    slow = test_plan(10.0, 10.5, weekly_units=500)
+    assert not slow["testable"] and slow["weeks_needed"] > 8
+    quick = test_plan(8.5, 20.3, weekly_units=5000)
+    assert quick["under_a_week"] and quick["weeks_label"] == 1
+
+
+def test_test_plan_returns_none_when_there_is_nothing_to_test():
+    from metrics import test_plan
+    assert test_plan(10.0, 9.0, 1000) is None
+    assert test_plan(10.0, 15.0, 0) is None
+    assert test_plan(0.0, 5.0, 1000) is None
+
+
+def test_test_plan_is_json_safe_with_numpy_inputs():
+    # The notebook passes numpy values and writes the plan into the brief context.
+    import json
+    import numpy as np
+    from metrics import test_plan
+    t = test_plan(np.float64(7.9), np.float64(20.3), np.int64(52517) / np.float64(9.57))
+    json.dumps(t)
+    assert all(type(v) in (int, float, bool) for v in t.values())
