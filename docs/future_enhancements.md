@@ -34,6 +34,8 @@ medians; a lock file of the versions behind the committed outputs.
 | E12 | Period-over-period comparison | ✅ done | 4–6 | Medium | Medium | a second data window |
 | E7 | Power BI dashboard build | planned — step 1 done | 10–11 | Medium | Medium | E4, Windows |
 | E8 | Scheduled dashboard regeneration in CI | ✅ Done (first run 5 Dec 2026) | 3–5 | Low | Medium | E4, E5 |
+| E13 | Experiment design for the three recommendations | planned | 3–4 | High | Low | — |
+| E14 | Tracking monitor in the weekly build | planned | 3–5 | Medium | Low | E8 |
 
 ---
 
@@ -51,7 +53,11 @@ tracking gap — `add_to_cart` missing on most days 1–25 Nov 2020 — so the w
 **Done — scheduled regeneration (E8)**
 Keyless weekly rebuild, enabled after a passing first run on 5 Dec 2026.
 
-**Next — Power BI (E7)**
+**Next — from findings to tests and controls (E13, E14)**
+E13 says how each recommendation would be tested and how long that takes; E14 turns the two
+tracking gaps found by hand into a check that runs every week. Neither needs much BigQuery quota.
+
+**Then — Power BI (E7)**
 The build guide and the data export are ready; the report waits for the owner's go-ahead and a
 Windows environment. Its value is marginal now that the analysis is complete.
 
@@ -457,6 +463,61 @@ fix (8 Dec) made the cohorts acquisition cohorts of new users only: 4.2% of user
 visit, so their real first week is earlier, and they had inflated the first cohorts. On new users
 Week-1 return is 3.3%, and January cohorts return more than December's (3.2% → 3.5%, beyond the
 95% interval, within every channel): a seasonal dip in December rather than noise.
+
+### E13 · Experiment design for the three recommendations
+
+**Goal:** For each recommendation, the minimum detectable effect (MDE) on its metric and the
+weeks of traffic a two-arm test needs, from the run's own baselines and volumes.
+
+**Why it matters:** every recommendation already has a metric, a target and a control design, but
+not whether a test could detect the target. A target smaller than the MDE at realistic traffic is
+not testable as stated; the page should say so rather than imply it is.
+
+**Effort:** 3–4 h | **Impact:** High | **Risk:** Low | **Prerequisite:** —
+
+**Plan.**
+- `stats_utils`: sample size per arm for a difference in two proportions (normal approximation,
+  α = 0.05 two-sided, 80% power, stated), and its inverse, the MDE for a given sample. Unit-tested
+  against textbook values.
+- Inputs from the run, no new queries: Recommendation 1 — landing sessions on the three
+  entry-traffic pages and their saw-product rate; Recommendation 2 — abandoned carts per week and
+  the measured 7-day recovery baseline (E10), so the test is against 7.6%, not zero; Recommendation 3 —
+  saw-product sessions on the flagged listing pages and their saw → carted rate.
+- Output per recommendation: weekly eligible volume, baseline, target, MDE at 50/50 for 2, 4 and
+  8 weeks, and the weeks needed for the stated target. Conditional wording: "testable in N weeks"
+  or "the target is below what this traffic can detect in 8 weeks — test a larger change or pool
+  pages".
+- Dashboard: a "Test" line in each recommendation card (`templates/partials/recommendations.html.j2`);
+  notebook §8.x; brief context (bump `BRIEF_CONTEXT_VERSION`).
+- Caveats stated: sessions are not independent units (users return), so randomise by user and
+  treat the session-based numbers as optimistic; one primary metric per test.
+
+---
+
+### E14 · Tracking monitor in the weekly build
+
+**Goal:** Warn when a funnel event or a top page's product-view rate drops to near zero, in the
+window and in the weekly CI run (E8).
+
+**Why it matters:** both tracking gaps in this project were found by hand — `add_to_cart` missing
+on 20 of 25 days before 26 Nov, and `view_item` silent on the Dino Game Tee page from 30 Nov to
+17 Jan. A silent event looks like a product problem until someone checks; this makes the check
+routine.
+
+**Effort:** 3–5 h | **Impact:** Medium | **Risk:** Low | **Prerequisite:** E8
+
+**Plan.**
+- Generalise `metrics.cart_tracking_gaps` (today `add_to_cart` per day against `view_item`) to every
+  funnel event against the step before it, reusing `queries.daily_cart_events_sql`.
+- Page level: the weekly per-page rows behind `metrics.diagnose_landing_page`, extended from the
+  four flagged pages to every page with at least 1% of sessions; flag a week where the page's
+  `view_item` rate falls below a stated fraction of its own median while scrolling holds.
+- Thresholds stated and tested on the known cases: both gaps must be flagged and no other day or
+  page-week on the public sample (or the extra flags listed and explained).
+- Output: a "Tracking checks" line in Data quality (all clear, or what was flagged); in CI, a
+  GitHub Actions warning annotation and a job summary, not a failure — the page still publishes,
+  with the flag on it.
+- Cost: one extra page-week query, well under 1 GB; dry-run first.
 
 ---
 

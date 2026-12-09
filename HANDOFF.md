@@ -122,7 +122,8 @@ window and E10–E12 on 6 Dec 2026. The export also writes E10 (`fct_purchase_pa
 `stats_tests`, and checks the purchase paths against `fct_sessions` before writing.
 
 ### 5.3 · Later
-Nothing queued. E7 (5.2) waits for the owner.
+E13 (experiment design for the recommendations) and E14 (tracking monitor in the weekly build)
+are planned in `docs/future_enhancements.md`, not started. E7 (5.2) waits for the owner.
 
 ### Always, after any of the above
 Update the README key findings if headline numbers change; update the roadmap status; update
