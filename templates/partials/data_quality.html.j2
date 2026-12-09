@@ -88,4 +88,29 @@
       day(s) also look unrecorded ({{ cart_gaps_in_window[:5]|join(', ') }}), so cart-based rates are biased low.
       {% else %}Inside the window, every day with at least {{ cart_gap_min_views|fmt(',') }} impressions records carts.{% endif %}</p>
     </div>
+    <div class="dq-foot">
+      <h4 class="dq-h">5 · Tracking checks, on every build</h4>
+      <p>Both tracking gaps in this analysis were first found by hand. These checks now run on every
+      build, including the weekly one, and flag a silent tag rather than let it pass as a product problem.
+      <strong>Events:</strong> each funnel event is compared, day by day, with the step before it; a day is
+      flagged when it records under {{ event_gap_share_pct|fmt('.0f') }}% of what the earlier step predicts
+      (at least {{ event_min_expected }} expected).
+      {% if tracking_event_gaps %}<strong>Warning:</strong> {{ tracking_event_gaps|length }} event-day(s) inside the window
+      look unrecorded ({% for g in tracking_event_gaps[:5] %}<code>{{ g.event }}</code> on {{ g.date }}{{ ', ' if not loop.last }}{% endfor %}{{ '…' if tracking_event_gaps|length > 5 }}).
+      {% else %}Inside the window, no event goes quiet.{% endif %}
+      {% if tracking_event_days_before %}Run from {{ check_start_label }}, it also flags {{ tracking_event_days_before }}
+      days before the window, all on {% for e in tracking_event_before_events %}<code>{{ e }}</code>{{ ', ' if not loop.last }}{% endfor %}:
+      the gap in section 4, caught by the general rule ({{ cart_gap_days_before }} by section 4's stricter one, under
+      {{ cart_gap_max_pct|fmt('.0f') }}% of impressions).{% endif %}
+      <strong>Pages:</strong> {{ tracking_pages_monitored }} pages viewed in at least {{ page_min_share_pct|fmt('.0f') }}%
+      of sessions are checked week by week ({{ tracking_pages_skipped }} more, such as sign-in and basket, never show
+      products and are skipped); a page is flagged when its product-view rate stays under
+      {{ page_gap_share_pct|fmt('.0f') }}% of its usual rate for {{ gap_weeks_min }}+ weeks.
+      {% if tracking_page_gaps %}{% for g in tracking_page_gaps %}<strong><code>{{ g.page }}</code></strong>: {{ g.kind }},
+      {{ g.from }} to {{ g.to }} — products viewed on {{ g.rate_in|fmt('.1f') }}% of visits against
+      {{ g.rate_out|fmt('.1f') }}% in other weeks, while scrolling held ({{ g.scroll_in|fmt('.1f') }}% vs
+      {{ g.scroll_out|fmt('.1f') }}%).{% if g.known %} Known: diagnosed as a tracking gap in Recommendation 1 and left
+      out of its sizing.{% else %} <strong>New — check this before reading the page's figures.</strong>{% endif %}
+      {% endfor %}{% else %}No monitored page goes quiet.{% endif %}</p>
+    </div>
   </div>

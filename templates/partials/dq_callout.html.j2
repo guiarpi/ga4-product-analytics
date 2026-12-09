@@ -8,6 +8,11 @@
       {% if days_before_window %}Before that, <code>add_to_cart</code> is not recorded on {{ cart_gap_days_before }} of
       {{ days_before_window }} days while purchases continue, so a funnel there would lose its cart step.{% endif %}
       {% if cart_gaps_in_window %}<strong>{{ cart_gaps_in_window|length }} day(s) inside the window look unrecorded too.</strong>{% endif %}</li>{% endif %}
+      <li>{% if tracking_new_flags %}<strong>Tracking checks: {{ tracking_new_flags }} new flag(s).</strong> An event or
+      page tag looks silent inside the window; see the appendix before reading the affected figures.
+      {% else %}<strong>Tracking checks pass</strong> on every funnel event and {{ tracking_pages_monitored }} busy
+      pages{% if tracking_page_gaps %}, apart from {{ tracking_page_gaps|length }} known silent page tag, left out of
+      the sizing{% endif %}.{% endif %}</li>
       <li><strong>{{ ua_share|fmt('.0f') }}% of sessions carry no channel tag.</strong> They are short
       sessions, not bots, and stay in every rate; they hold {{ ua_lost_share|fmt('.0f') }}% of the
       sessions that never see a product.</li>

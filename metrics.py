@@ -23,6 +23,9 @@ generate_dashboard.py, kept here so they can be unit-tested (tests/).
   a 95% interval on the difference (E12).
 - test_plan: how long a 50/50 test of a recommendation needs to detect its
   target, and the smallest lift a fixed test length can detect (E13).
+- silent_run, event_tracking_gaps, page_tracking_gaps: the tracking monitor
+  (E14) — days a funnel event goes quiet against the step before it, and weeks a
+  page's view_item tag goes quiet while visitors behave as usual.
 """
 
 import pandas as pd
@@ -156,6 +159,46 @@ SCROLL_KEPT = 0.5     # behaviour counts as unchanged if scrolling stays ≥ hal
 INSIDE_LIFT_PP = 10   # the page "works" if inside visitors see products ≥ 10pp more often
 
 
+def _view_rate(d: pd.DataFrame) -> float:
+    n = float(d["sessions"].sum())
+    return float(d["view_item_sessions"].sum()) / n * 100 if n else float("nan")
+
+
+def _scroll_rate(d: pd.DataFrame) -> float:
+    n = float(d["sessions"].sum())
+    return float(d["scrolled_sessions"].sum()) / n * 100 if n else float("nan")
+
+
+def silent_run(weekly: pd.DataFrame) -> dict | None:
+    """The longest run of consecutive busy weeks (≥ GAP_MIN_SESSIONS sessions)
+    whose view_item rate is under GAP_SHARE of the page's working rate (its
+    WORKING_QUANTILE weekly rate), if it lasts ≥ GAP_WEEKS; else None.
+    weekly: one row per week (the index) with sessions, view_item_sessions and
+    scrolled_sessions. Shared by the landing-page diagnosis (E9) and the
+    tracking monitor (E14)."""
+    weekly = weekly.sort_index()
+    busy = weekly[weekly["sessions"] >= GAP_MIN_SESSIONS].copy()
+    if len(busy) <= GAP_WEEKS:
+        return None
+    busy["rate"] = busy["view_item_sessions"] / busy["sessions"] * 100
+    working = float(busy["rate"].quantile(WORKING_QUANTILE))
+    best, run = [], []
+    for w in busy.index:
+        if busy.loc[w, "rate"] < GAP_SHARE * working:
+            run.append(w)
+            if len(run) > len(best):
+                best = list(run)
+        else:
+            run = []
+    if len(best) < GAP_WEEKS:
+        return None
+    in_gap, out_gap = busy.loc[best], busy.drop(index=best)
+    return {"start": best[0], "end": best[-1], "weeks": len(best), "working_rate": working,
+            "rate_in": _view_rate(in_gap), "rate_out": _view_rate(out_gap),
+            "scroll_in": _scroll_rate(in_gap), "scroll_out": _scroll_rate(out_gap),
+            "sessions_in": int(in_gap["sessions"].sum())}
+
+
 def diagnose_landing_page(rows: pd.DataFrame, site_view_pct: float) -> dict:
     """Classify why one landing page rarely shows a product.
 
@@ -177,31 +220,9 @@ def diagnose_landing_page(rows: pd.DataFrame, site_view_pct: float) -> dict:
       the gap is in who lands on it;
     - "unclear": none of the above.
     """
-    rate = lambda d: float(d["view_item_sessions"].sum()) / float(d["sessions"].sum()) * 100 if d["sessions"].sum() else float("nan")
-    scroll = lambda d: float(d["scrolled_sessions"].sum()) / float(d["sessions"].sum()) * 100 if d["sessions"].sum() else float("nan")
+    rate = _view_rate
     landed, inside = rows[rows["entry"] == "landed"], rows[rows["entry"] == "inside"]
-    weekly = rows.groupby("week")[["sessions", "view_item_sessions", "scrolled_sessions"]].sum().sort_index()
-    weekly["rate"] = weekly["view_item_sessions"] / weekly["sessions"] * 100
-    busy = weekly[weekly["sessions"] >= GAP_MIN_SESSIONS]
-
-    # Longest run of consecutive busy weeks that are "silent" against the other weeks.
-    gap = None
-    if len(busy) > GAP_WEEKS:
-        working = float(busy["rate"].quantile(WORKING_QUANTILE))
-        best, run = [], []
-        for w in busy.index:
-            if busy.loc[w, "rate"] < GAP_SHARE * working:
-                run.append(w)
-                if len(run) > len(best):
-                    best = list(run)
-            else:
-                run = []
-        if len(best) >= GAP_WEEKS:
-            in_gap, out_gap = busy.loc[best], busy.drop(index=best)
-            gap = {"start": best[0], "end": best[-1], "weeks": len(best), "working_rate": working,
-                   "rate_in": rate(in_gap), "rate_out": rate(out_gap),
-                   "scroll_in": scroll(in_gap), "scroll_out": scroll(out_gap),
-                   "sessions_in": int(in_gap["sessions"].sum())}
+    gap = silent_run(rows.groupby("week")[["sessions", "view_item_sessions", "scrolled_sessions"]].sum())
 
     out = {"landed_sessions": int(landed["sessions"].sum()), "inside_sessions": int(inside["sessions"].sum()),
            "landed_rate": rate(landed), "inside_rate": rate(inside),
@@ -238,6 +259,63 @@ def cart_tracking_gaps(daily: pd.DataFrame, min_views: int = CART_GAP_MIN_VIEWS,
     d["cart_pct"] = d["add_to_cart"] / d["view_item"].where(d["view_item"] > 0) * 100
     gaps = d[(d["view_item"] >= min_views) & (d["cart_pct"] < max_pct)]
     return gaps.sort_values("event_date").reset_index(drop=True)
+
+
+# ── Tracking monitor (E14) ────────────────────────────────────────────────────
+EVENT_STEPS = ("page_view", "view_item", "add_to_cart", "begin_checkout", "purchase")
+EVENT_GAP_SHARE = 0.10      # a quiet day: under 10% of the events the step before predicts
+EVENT_MIN_EXPECTED = 20     # … judged only when at least 20 were expected
+PAGE_MIN_SHARE_PCT = 1.0    # pages viewed in ≥ 1% of all sessions are monitored
+PAGE_MIN_WORKING_PCT = 5.0  # … if their working view_item rate is ≥ 5% (others never show products)
+
+
+def event_tracking_gaps(daily: pd.DataFrame, share: float = EVENT_GAP_SHARE,
+                        min_expected: float = EVENT_MIN_EXPECTED) -> pd.DataFrame:
+    """daily_cart_events_sql rows → the days on which a funnel event is nearly
+    silent against the step before it. For each step, its working ratio to the
+    previous step is the WORKING_QUANTILE daily ratio (robust to a long gap); a
+    day is flagged when the previous step predicts at least min_expected events
+    and fewer than share of them were recorded. Columns: event_date, event,
+    before, recorded, expected; sorted by date and funnel order."""
+    rows = []
+    for order, (before, step) in enumerate(zip(EVENT_STEPS, EVENT_STEPS[1:])):
+        prev, cur = daily[before].astype(float), daily[step].astype(float)
+        working = float((cur / prev.where(prev > 0)).quantile(WORKING_QUANTILE))
+        expected = prev * working
+        for i in daily.index[(expected >= min_expected) & (cur < share * expected)]:
+            rows.append({"event_date": daily.loc[i, "event_date"], "event": step, "before": before,
+                         "recorded": int(cur[i]), "expected": float(expected[i]), "_order": order})
+    out = pd.DataFrame(rows, columns=["event_date", "event", "before", "recorded", "expected", "_order"])
+    return out.sort_values(["event_date", "_order"]).drop(columns="_order").reset_index(drop=True)
+
+
+def page_tracking_gaps(rows: pd.DataFrame, total_sessions: int,
+                       min_share_pct: float = PAGE_MIN_SHARE_PCT,
+                       min_working_pct: float = PAGE_MIN_WORKING_PCT) -> dict:
+    """page_tracking_sql rows → the monitored pages and their silent runs.
+
+    A page is monitored if it is viewed in ≥ min_share_pct % of total_sessions
+    and its working view_item rate is ≥ min_working_pct (sign-in, basket and
+    policy pages never show products and are listed as skipped). A silent run
+    (silent_run) is "tag silent" when scrolling holds (≥ SCROLL_KEPT of its rate
+    outside the run) and "page stopped showing products" when it collapses too.
+    Returns {"monitored": [paths], "skipped": [paths], "gaps": [dicts]}."""
+    out = {"monitored": [], "skipped": [], "gaps": []}
+    for page, d in rows.groupby("page_path", sort=True):
+        if float(d["sessions"].sum()) < min_share_pct / 100 * total_sessions:
+            continue
+        weekly = d.groupby("week")[["sessions", "view_item_sessions", "scrolled_sessions"]].sum().sort_index()
+        busy = weekly[weekly["sessions"] >= GAP_MIN_SESSIONS]
+        rates = busy["view_item_sessions"] / busy["sessions"] * 100
+        if not len(busy) or float(rates.quantile(WORKING_QUANTILE)) < min_working_pct:
+            out["skipped"].append(page)
+            continue
+        out["monitored"].append(page)
+        gap = silent_run(weekly)
+        if gap:
+            kind = "tag silent" if gap["scroll_in"] >= SCROLL_KEPT * gap["scroll_out"] else "page stopped showing products"
+            out["gaps"].append({"page": page, "kind": kind, **gap})
+    return out
 
 
 # ── Cross-session paths (E10) ─────────────────────────────────────────────────

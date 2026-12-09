@@ -131,6 +131,7 @@ def test_multi_row_results_have_a_total_order():
         "purchase_paths_sql":  "ORDER BY path, hours_since_cart, session_number_in_window, revenue",
         "cart_recovery_sql":   "ORDER BY reached_checkout, hours_to_next_purchase, hours_left",
         "daily_cart_events_sql": "ORDER BY event_date",
+        "page_tracking_sql":   "ORDER BY page_path, week",
     }
     sqls = all_query_sql()
     for name, clause in expected.items():

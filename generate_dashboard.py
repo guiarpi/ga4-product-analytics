@@ -48,6 +48,8 @@ from metrics import (site_average, flag_categories, listing_levels,
                      weak_landing_pages, mix_decomposition, diagnose_landing_page)
 import metrics
 from md_render import md_to_html
+import ci_utils
+import os
 import charts
 import queries
 
@@ -71,7 +73,7 @@ DASHBOARD_QUERIES = (
     queries.landing_diagnosis_sql,
     queries.time_to_convert_sql, queries.cohort_sql, queries.cohort_channel_sql, queries.cohort_coverage_sql,
     queries.purchase_paths_sql, queries.cart_recovery_sql, queries.country_funnel_sql,
-    queries.daily_cart_events_sql,
+    queries.daily_cart_events_sql, queries.page_tracking_sql,
 )
 # (builder, window) for every run outside WINDOW, so the dry run adds them up.
 OTHER_WINDOW_RUNS = [(queries.daily_cart_events_sql, TRACKING_WINDOW)] + (
@@ -879,6 +881,45 @@ rec1_rev_low     = round(rec1_rev_high * 0.50, 0)
 _home = landing_raw[landing_raw["landing_page"] == "/"]
 home_share    = float(_home["sessions"].iloc[0]) / total_sessions * 100 if len(_home) else None
 home_view_pct = float(_home["view_item"].iloc[0]) / float(_home["sessions"].iloc[0]) * 100 if len(_home) else None
+
+# ── Tracking monitor (E14): would a silent tag be caught without looking? ─────
+# Event level: each funnel event per day against the step before it, on the same
+# daily rows as the cart check (from TRACKING_WINDOW, so the known November gap
+# shows the check works). Page level: every page viewed in ≥ 1% of sessions, week
+# by week, with E9's silent-run rule. A flag on a page E9 already diagnosed as
+# tracking is "known" (it is left out of the sizing); anything else is new.
+print("Running the tracking monitor...")
+_ev_gaps = metrics.event_tracking_gaps(_daily)
+_dlbl = lambda d: f"{pd.Timestamp(d).day} {pd.Timestamp(d):%b %Y}"
+tracking_event_days_before = int(_ev_gaps[_ev_gaps["event_date"] < DATE_START]["event_date"].nunique())
+tracking_event_before_events = sorted(set(_ev_gaps[_ev_gaps["event_date"] < DATE_START]["event"]))
+tracking_event_gaps = [{"date": _dlbl(r["event_date"]), "event": r["event"], "before": r["before"],
+                        "recorded": int(r["recorded"]), "expected": float(r["expected"])}
+                       for _, r in _ev_gaps[_ev_gaps["event_date"] >= DATE_START].iterrows()]
+_pg_rows = q(queries.page_tracking_sql,
+             min_sessions=max(1, int(total_sessions * metrics.PAGE_MIN_SHARE_PCT / 100)))
+_pg = metrics.page_tracking_gaps(_pg_rows, total_sessions)
+_known = set(weak_pages.loc[weak_pages["diagnosis"] == "tracking", "landing_page"])
+tracking_pages_monitored, tracking_pages_skipped = len(_pg["monitored"]), len(_pg["skipped"])
+tracking_page_gaps = [{"page": g["page"], "kind": g["kind"], "weeks": g["weeks"],
+                       "from": _dlbl(g["start"]),
+                       "to": _dlbl(min(pd.Timestamp(g["end"]) + pd.Timedelta(days=6), pd.Timestamp(DATE_END))),
+                       "rate_in": g["rate_in"], "rate_out": g["rate_out"],
+                       "scroll_in": g["scroll_in"], "scroll_out": g["scroll_out"],
+                       "known": g["page"] in _known} for g in _pg["gaps"]]
+tracking_new_flags = len(tracking_event_gaps) + sum(not g["known"] for g in tracking_page_gaps)
+event_gap_share_pct = metrics.EVENT_GAP_SHARE * 100
+event_min_expected, gap_weeks_min = metrics.EVENT_MIN_EXPECTED, metrics.GAP_WEEKS
+page_min_share_pct, page_min_working_pct = metrics.PAGE_MIN_SHARE_PCT, metrics.PAGE_MIN_WORKING_PCT
+page_gap_share_pct = metrics.GAP_SHARE * 100
+print(f"  {len(tracking_event_gaps)} quiet event-day(s) in the window; {tracking_pages_monitored} pages monitored, "
+      f"{len(tracking_page_gaps)} flagged ({tracking_new_flags} new flag(s) in all)")
+_notes, _summary = ci_utils.tracking_report(tracking_event_gaps, tracking_page_gaps)
+if os.environ.get("GITHUB_ACTIONS") == "true":
+    print("\n".join(_notes))
+if os.environ.get("GITHUB_STEP_SUMMARY"):
+    with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as _f:
+        _f.write(_summary)
 
 # ── Recommendation 2: cart recovery, sized with a stated assumption ──────────
 # CART_RECOVERY is a planning assumption (share of abandoned carts brought back

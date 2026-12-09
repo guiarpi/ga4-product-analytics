@@ -290,3 +290,72 @@ def test_test_plan_is_json_safe_with_numpy_inputs():
     t = test_plan(np.float64(7.9), np.float64(20.3), np.int64(52517) / np.float64(9.57))
     json.dumps(t)
     assert all(type(v) in (int, float, bool) for v in t.values())
+
+
+# ── E14: tracking monitor ─────────────────────────────────────────────────────
+from metrics import event_tracking_gaps, page_tracking_gaps, silent_run
+
+
+def _daily(n=12, **override):
+    """n normal days; override = {day_index: {column: value}}."""
+    rows = [{"event_date": f"202101{k + 1:02d}", "page_view": 10000, "view_item": 3000,
+             "add_to_cart": 600, "begin_checkout": 300, "purchase": 40} for k in range(n)]
+    for k, cols in override.items():
+        rows[int(k)].update(cols)
+    return pd.DataFrame(rows)
+
+
+def test_event_monitor_flags_a_silent_step_against_the_one_before():
+    gaps = event_tracking_gaps(_daily(**{"3": {"add_to_cart": 5}, "7": {"purchase": 0}}))
+    assert list(zip(gaps["event_date"], gaps["event"])) == [("20210104", "add_to_cart"), ("20210108", "purchase")]
+    assert gaps["before"].tolist() == ["view_item", "begin_checkout"]
+    assert gaps["recorded"].tolist() == [5, 0] and gaps["expected"].iloc[0] == 600.0
+
+
+def test_event_monitor_ignores_normal_noise_and_days_too_quiet_to_judge():
+    # A 40% dip is a bad day, not a silent tag; 30 checkouts predict only 4 purchases.
+    assert event_tracking_gaps(_daily(**{"2": {"add_to_cart": 360},
+                                         "5": {"begin_checkout": 30, "purchase": 0}})).empty
+
+
+def test_event_monitor_catches_a_long_gap():
+    # 8 of 12 days without carts: the working ratio is the 75th-percentile day, so the gap cannot hide itself.
+    gaps = event_tracking_gaps(_daily(**{str(k): {"add_to_cart": 2} for k in range(8)}))
+    assert (gaps["event"] == "add_to_cart").sum() == 8
+
+
+def test_event_monitor_flags_only_the_first_silent_step():
+    # view_item stops: carts and checkouts that day have nothing to be judged against.
+    gaps = event_tracking_gaps(_daily(**{"4": {"view_item": 0, "add_to_cart": 0, "begin_checkout": 0}}))
+    assert gaps["event"].tolist() == ["view_item"]
+
+
+def _pages(spec):
+    """spec = {page: [(sessions, view_item, scrolled) per week]}"""
+    return pd.DataFrame([{"page_path": p, "week": k, "sessions": n, "view_item_sessions": v, "scrolled_sessions": sc}
+                         for p, weeks in spec.items() for k, (n, v, sc) in enumerate(weeks, start=1)])
+
+
+def test_page_monitor_flags_a_silent_tag_and_skips_pages_without_products():
+    spec = {"/tee": [(500, 150, 50)] * 2 + [(500, 2, 50)] * 4 + [(500, 150, 50)] * 2,
+            "/bags": [(500, 140, 50)] * 8,
+            "/basket.html": [(800, 0, 60)] * 8,
+            "/tiny": [(20, 5, 2)] * 8}
+    r = page_tracking_gaps(_pages(spec), total_sessions=20000)
+    assert r["monitored"] == ["/bags", "/tee"] and r["skipped"] == ["/basket.html"]   # /tiny is under 1%
+    assert len(r["gaps"]) == 1
+    g = r["gaps"][0]
+    assert (g["page"], g["kind"], g["start"], g["end"], g["weeks"]) == ("/tee", "tag silent", 3, 6, 4)
+
+
+def test_page_monitor_calls_a_collapse_in_behaviour_the_page():
+    spec = {"/p": [(500, 150, 50)] * 2 + [(500, 2, 5)] * 4 + [(500, 150, 50)] * 2}
+    assert page_tracking_gaps(_pages(spec), 20000)["gaps"][0]["kind"] == "page stopped showing products"
+
+
+def test_silent_run_matches_the_landing_diagnosis():
+    weekly = pd.DataFrame({"sessions": [500] * 7, "view_item_sessions": [150, 150, 2, 2, 2, 150, 150],
+                           "scrolled_sessions": [50] * 7}, index=range(1, 8))
+    g = silent_run(weekly)
+    assert (g["start"], g["end"], g["weeks"]) == (3, 5, 3) and g["rate_in"] == 0.4
+    assert silent_run(weekly.iloc[:3]) is None            # too few weeks to judge

@@ -438,9 +438,11 @@ def daily_cart_events_sql(dataset: str, start: str, end: str) -> str:
     purchase events. A day with views but (almost) no add_to_cart is a tracking
     gap, not shoppers who stopped carting — metrics.cart_tracking_gaps finds them.
     On the public sample this runs from the sample's first day, to show why the
-    window starts later."""
+    window starts later. page_view is there for the tracking monitor (E14,
+    metrics.event_tracking_gaps), which checks each step against the one before."""
     return f"""SELECT
   event_date,
+  COUNTIF(event_name = 'page_view')      AS page_view,
   COUNTIF(event_name = 'view_item')      AS view_item,
   COUNTIF(event_name = 'add_to_cart')    AS add_to_cart,
   COUNTIF(event_name = 'begin_checkout') AS begin_checkout,
@@ -764,6 +766,36 @@ FROM on_page
 GROUP BY 1, 2, 3
 ORDER BY 1, 2, 3
 """
+
+def page_tracking_sql(dataset: str, start: str, end: str, min_sessions: int = 1000) -> str:
+    """Tracking monitor (E14), page level: for every page viewed in at least
+    min_sessions sessions, and each week, the sessions that viewed it and how
+    many of them recorded view_item or scroll on it. A page whose view_item
+    rate falls to near zero for weeks while scrolling holds has a silent tag
+    (metrics.page_tracking_gaps). `pages` are paths without host or query."""
+    path = _page_path_sql()
+    return f"""WITH per AS (
+  SELECT {path} AS page_path, user_pseudo_id, {param('ga_session_id')} AS session_id,
+    DATE_TRUNC(PARSE_DATE('%Y%m%d', MIN(event_date)), WEEK(MONDAY)) AS week,
+    LOGICAL_OR(event_name = 'view_item') AS viewed_item,
+    LOGICAL_OR(event_name = 'scroll') AS scrolled
+  FROM {events_from(dataset, start, end)}
+    AND event_name IN ('page_view', 'view_item', 'scroll')
+  GROUP BY 1, 2, 3
+  HAVING session_id IS NOT NULL AND page_path IS NOT NULL AND LOGICAL_OR(event_name = 'page_view')
+),
+pages AS (
+  SELECT page_path, COUNT(*) AS page_sessions FROM per GROUP BY 1 HAVING COUNT(*) >= {int(min_sessions)}
+)
+SELECT page_path, ANY_VALUE(page_sessions) AS page_sessions, week,
+  COUNT(*) AS sessions,
+  COUNTIF(viewed_item) AS view_item_sessions,
+  COUNTIF(scrolled) AS scrolled_sessions
+FROM per JOIN pages USING (page_path)
+GROUP BY page_path, week
+ORDER BY page_path, week
+"""
+
 
 def cohort_channel_sql(dataset: str, start: str, end: str) -> str:
     """Week-1 return by weekly cohort AND the channel of the user's first

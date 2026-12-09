@@ -11,6 +11,11 @@ the "Generated YYYY-MM-DD" stamps and the Python patch release in the footer
 (the runner's 3.13.x moves on its own and changes no output). It prints changed=true/false (and writes it
 to $GITHUB_OUTPUT when run in Actions), so the workflow commits only when the
 page really changed — on a static dataset, a weekly run changes nothing else.
+
+tracking_report() turns the tracking monitor's flags (roadmap E14) into GitHub
+Actions annotations and a job-summary block: a warning for each new flag, a
+notice for one the analysis already handles. The build never fails on them —
+the page still publishes, with the flag on it.
 """
 
 import os
@@ -36,6 +41,42 @@ def meaningful_change(old_html: str, new_html: str) -> bool:
 def dashboard_changed(path: str = "dashboard.html") -> bool:
     committed = subprocess.run(["git", "show", f"HEAD:{path}"], capture_output=True, text=True, check=True).stdout
     return meaningful_change(committed, Path(path).read_text(encoding="utf-8"))
+
+
+MAX_ANNOTATIONS = 10
+
+
+def tracking_report(event_gaps: list[dict], page_gaps: list[dict]) -> tuple[list[str], str]:
+    """Annotations and a markdown summary for the tracking monitor.
+
+    event_gaps: {"date", "event", "before", "recorded", "expected"} — days inside
+    the window when a funnel event is nearly silent (always a warning).
+    page_gaps: {"page", "kind", "from", "to", "rate_in", "rate_out", "known"} —
+    a known flag (already excluded from the analysis) is a notice, not a warning.
+    """
+    notes = []
+    for g in event_gaps[:MAX_ANNOTATIONS]:
+        notes.append(f"::warning title=Tracking check::{g['event']} on {g['date']}: {g['recorded']:,} recorded, "
+                     f"~{g['expected']:,.0f} expected from {g['before']}")
+    if len(event_gaps) > MAX_ANNOTATIONS:
+        notes.append(f"::warning title=Tracking check::… and {len(event_gaps) - MAX_ANNOTATIONS} more quiet event-days")
+    for g in page_gaps:
+        level, tag = ("notice", "Tracking check (known)") if g["known"] else ("warning", "Tracking check")
+        notes.append(f"::{level} title={tag}::{g['page']} — {g['kind']}, {g['from']} to {g['to']}: "
+                     f"view_item on {g['rate_in']:.1f}% of visits vs {g['rate_out']:.1f}% in other weeks"
+                     + (" (already excluded from the sizing)" if g["known"] else ""))
+    new = len(event_gaps) + sum(not g["known"] for g in page_gaps)
+    lines = ["### Tracking checks", "",
+             "All clear: no funnel event or monitored page went quiet." if not (event_gaps or page_gaps) else
+             f"{new} new flag(s), {len(page_gaps) - sum(not g['known'] for g in page_gaps)} known. "
+             "The dashboard was still built and shows them."]
+    if event_gaps or page_gaps:
+        lines += ["", "| Where | What | When |", "|---|---|---|"]
+        lines += [f"| `{g['event']}` | {g['recorded']:,} recorded, ~{g['expected']:,.0f} expected | {g['date']} |"
+                  for g in event_gaps]
+        lines += [f"| `{g['page']}` | {g['kind']}{' (known)' if g['known'] else ''} | {g['from']} – {g['to']} |"
+                  for g in page_gaps]
+    return notes, "\n".join(lines) + "\n"
 
 
 def main(argv) -> int:
